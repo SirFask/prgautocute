@@ -111,3 +111,141 @@
             </table>
         </div>
     </div>
+    <script>
+        let currentRows = [], currentTotal = 0, summaryText = '';
+
+        function calcBOQ() {
+            const w = +wVal.value || 0, l = +lVal.value || 0, h = +hVal.value || 0;
+            const waste = 1 + ((+wasteVal.value || 0) / 100);
+            const area = w * l;
+            const wallArea = 2 * (w + l) * h;
+            const roofArea = (w + 0.6) * (l + 0.6); // เผื่อชายคายื่นด้านละ 30 ซม.
+
+            outArea.innerText = area.toFixed(2) + ' ตร.ม.';
+            outRoofArea.innerText = roofArea.toFixed(2) + ' ตร.ม.';
+            outWall.innerText = wallArea.toFixed(2) + ' ตร.ม.';
+
+            const rows = [];
+
+            // 1. งานก่ออิฐมวลเบา & ปูนฉาบ (8.33 ก้อน/ตร.ม. , ปูนก่อ+ฉาบ ~0.55 ถุง/ตร.ม.)
+            if (chkWall.checked) {
+                const bricks = Math.ceil(wallArea * 8.33 * waste);
+                const cementBags = Math.ceil(wallArea * 0.55 * waste);
+                rows.push(['1. อิฐมวลเบา (ขนาด 20x60 ซม.)', bricks, 'ก้อน', Math.round(bricks * (+pBrick.value || 0))]);
+                rows.push(['2. ปูนก่อ + ปูนฉาบสำเร็จรูป (50 กก.)', cementBags, 'ถุง', Math.round(cementBags * (+pCement.value || 0))]);
+            }
+
+            // 2. งานปูกระเบื้องพื้น
+            if (chkFloor.checked) {
+                const [tSqm, perBox] = tileSize.value.split('|').map(Number);
+                const tiles = Math.ceil((area * waste) / tSqm);
+                const boxes = Math.ceil(tiles / perBox);
+                rows.push([`3. กระเบื้องปูพื้น (${boxes} กล่อง)`, tiles, 'แผ่น', Math.round(area * waste * (+pTile.value || 0))]);
+                rows.push(['4. ค่าแรงปูกระเบื้อง + ปูนกาว', area.toFixed(2), 'ตร.ม.', Math.round(area * (+pLabor.value || 0))]);
+            }
+
+            // 3. งานสีทาผนัง (ทา 2 เที่ยว ครอบคลุม 35 ตร.ม./แกลลอน)
+            if (chkPaint.checked) {
+                const cans = Math.ceil((wallArea * 2 * waste) / 35);
+                rows.push(['5. สีน้ำอะคริลิกทาผนัง (คำนวณ 2 เที่ยว)', cans, 'แกลลอน', cans * (+pPaint.value || 0)]);
+            }
+
+            // 4. งานฝ้าเพดาน
+            if (chkCeil.checked) {
+                rows.push(['6. งานฝ้าเพดานฉาบเรียบพร้อมโครงคร่าว', area.toFixed(2), 'ตร.ม.', Math.round(area * (+pCeil.value || 0))]);
+            }
+
+            // 5. งานหลังคาเมทัลชีท
+            if (chkRoof.checked) {
+                const rWidth = +roofW.value || 0.76;
+                const sheets = Math.ceil((w + 0.6) / rWidth);
+                const sheetLen = (l + 0.6).toFixed(2);
+                rows.push([`7. หลังคาเมทัลชีท (ยาว ${sheetLen} ม./แผ่น) + โครง`, `${sheets} แผ่น (${roofArea.toFixed(1)} ตร.ม.)`, 'ชุด', Math.round(roofArea * (+pRoof.value || 0))]);
+            }
+
+            currentRows = rows;
+            currentTotal = rows.reduce((sum, r) => sum + r[3], 0);
+            outTotal.innerText = currentTotal.toLocaleString() + ' ฿';
+
+            boqBody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].toLocaleString()}</td></tr>`).join('') +
+                `<tr class="total-row"><td colspan="3" style="text-align:right;">รวมงบประมาณเบื้องต้นทั้งสิ้น</td><td>${currentTotal.toLocaleString()} บาท</td></tr>`;
+
+            summaryText = `📐 สรุป BOQ อาคารขนาด ${w}x${l}x${h} ม. (พื้น ${area.toFixed(2)} ตร.ม.)\n` +
+                rows.map(r => `- ${r[0]}: ${r[1]} ${r[2]} = ${r[3].toLocaleString()} บ.`).join('\n') +
+                `\n💰 รวมทั้งสิ้น: ${currentTotal.toLocaleString()} บาท`;
+        }
+
+        // สร้างและดาวน์โหลดตาราง BOQ เป็นภาพ .PNG คมชัด (Pure HTML5 Canvas)
+        function downloadBOQImage() {
+            const cv = document.createElement('canvas');
+            const rowH = 38, headerH = 140, footerH = 85;
+            cv.width = 860;
+            cv.height = headerH + (currentRows.length + 1) * rowH + footerH;
+            const ctx = cv.getContext('2d');
+
+            // พื้นหลังสีทองไข่ + กรอบทอง
+            ctx.fillStyle = '#fbf7ed'; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.strokeStyle = '#b58333'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+
+            // หัวเอกสาร
+            ctx.fillStyle = '#4a371c'; ctx.font = 'bold 22px system-ui, sans-serif';
+            ctx.fillText('GOLD DESIGN STUDIO | ใบประมาณราคาและวัสดุเบื้องต้น (BOQ)', 30, 50);
+            ctx.fillStyle = '#736044'; ctx.font = '15px system-ui, sans-serif';
+            ctx.fillText(`ขนาดพื้นที่: กว้าง ${wVal.value} ม. × ยาว ${lVal.value} ม. × สูง ${hVal.value} ม. (พื้นที่พื้น ${(wVal.value*lVal.value).toFixed(2)} ตร.ม. | เผื่อเศษ ${wasteVal.value}%)`, 30, 82);
+
+            // หัวตาราง
+            let y = 105;
+            ctx.fillStyle = '#ebd9b4'; ctx.fillRect(30, y, cv.width - 60, rowH);
+            ctx.strokeStyle = '#d4a656'; ctx.lineWidth = 1.5; ctx.strokeRect(30, y, cv.width - 60, rowH);
+            ctx.fillStyle = '#4a371c'; ctx.font = 'bold 14px system-ui, sans-serif';
+            ctx.fillText('รายการวัสดุและงานก่อสร้าง', 45, y + 24);
+            ctx.fillText('ปริมาณ', 480, y + 24);
+            ctx.fillText('หน่วย', 610, y + 24);
+            ctx.fillText('ราคารวม (บาท)', 710, y + 24);
+
+            // รายการแต่ละบรรทัด
+            y += rowH;
+            currentRows.forEach((r, idx) => {
+                ctx.fillStyle = idx % 2 === 0 ? '#fffcf5' : '#f9f3e6';
+                ctx.fillRect(30, y, cv.width - 60, rowH);
+                ctx.strokeRect(30, y, cv.width - 60, rowH);
+                ctx.fillStyle = '#3d3222'; ctx.font = '14px system-ui, sans-serif';
+                ctx.fillText(String(r[0]), 45, y + 24);
+                ctx.fillText(String(r[1]), 480, y + 24);
+                ctx.fillText(String(r[2]), 610, y + 24);
+                ctx.fillText(r[3].toLocaleString(), 720, y + 24);
+                y += rowH;
+            });
+
+            // แถวสรุปยอดรวม
+            ctx.fillStyle = '#f4ebd9'; ctx.fillRect(30, y, cv.width - 60, rowH + 6);
+            ctx.strokeRect(30, y, cv.width - 60, rowH + 6);
+            ctx.fillStyle = '#8f6420'; ctx.font = 'bold 16px system-ui, sans-serif';
+            ctx.fillText('รวมงบประมาณเบื้องต้นทั้งสิ้น', 45, y + 27);
+            ctx.fillText(`${currentTotal.toLocaleString()} บาท`, 700, y + 27);
+
+            const a = document.createElement('a');
+            a.download = 'gold-studio-boq.png';
+            a.href = cv.toDataURL('image/png');
+            a.click();
+        }
+
+        function sendToNote() {
+            const old = localStorage.getItem('gold_studio_notes') || '';
+            localStorage.setItem('gold_studio_notes', (old ? old + '\n\n' : '') + summaryText);
+            const ta = document.getElementById('sbTextarea');
+            if (ta) ta.value = localStorage.getItem('gold_studio_notes');
+            alert('✅ ส่งรายการคำนวณ BOQ เข้าสมุดโน้ตแถบสไลด์ด้านซ้ายเรียบร้อยแล้ว!');
+        }
+
+        function resetForm() {
+            wVal.value = 4; lVal.value = 5; hVal.value = 2.8; wasteVal.value = 5;
+            pBrick.value = 22; pCement.value = 145; pTile.value = 350; pLabor.value = 250; pPaint.value = 650; pCeil.value = 450; pRoof.value = 580;
+            calcBOQ();
+        }
+
+        calcBOQ();
+    </script>
+    <script src="sidebar.js"></script>
+</body>
+</html>
