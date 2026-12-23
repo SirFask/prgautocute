@@ -6,24 +6,26 @@
     <title>คำนวณพื้นที่ & วัสดุ (BOQ) | GOLD STUDIO</title>
     <link rel="stylesheet" href="gold.css">
     <style>
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-        .inp-box { margin-bottom: 10px; text-align: left; }
-        .inp-box label { display: block; font-size: 0.78rem; font-weight: 700; color: #5c4628; margin-bottom: 3px; }
-        .inp-box input, .inp-box select { width: 100%; padding: 8px; border: 1px solid #d4a656; border-radius: 6px; background: #fffdf9; color: #3d3222; font-size: 0.85rem; }
-        .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-        .s-card { background: #f4ebd9; border: 1px solid #d4a656; border-radius: 10px; padding: 14px; }
-        .s-card span { display: block; font-size: 0.78rem; color: #7a5821; font-weight: 600; }
-        .s-card strong { font-size: 1.25rem; color: #4a371c; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; background: #fffdf9; }
-        th { background: #ebd9b4; color: #4a371c; padding: 10px; border: 1px solid #d4a656; }
-        td { padding: 9px; border: 1px solid #e6d5b8; text-align: center; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+        .inp-box { margin-bottom: 8px; text-align: left; }
+        .inp-box label { display: block; font-size: 0.76rem; font-weight: 700; color: #5c4628; margin-bottom: 2px; }
+        .inp-box input, .inp-box select { width: 100%; padding: 7px; border: 1px solid #d4a656; border-radius: 6px; background: #fffdf9; color: #3d3222; font-size: 0.82rem; }
+        .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .s-card { background: #f4ebd9; border: 1px solid #d4a656; border-radius: 10px; padding: 12px; }
+        .s-card span { display: block; font-size: 0.76rem; color: #7a5821; font-weight: 600; }
+        .s-card strong { font-size: 1.15rem; color: #4a371c; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; background: #fffdf9; }
+        th { background: #ebd9b4; color: #4a371c; padding: 9px; border: 1px solid #d4a656; }
+        td { padding: 8px; border: 1px solid #e6d5b8; text-align: center; }
         td:first-child { text-align: left; font-weight: 600; }
         .total-row { background: #f4ebd9; font-weight: 700; font-size: 0.95rem; color: #8f6420; }
+        .chk-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; font-size: 0.82rem; font-weight: 600; color: #5c4628; }
+        .chk-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; background: #f4ebd9; padding: 4px 10px; border-radius: 6px; border: 1px solid #e6d5b8; }
     </style>
 </head>
 <body>
     <header>
-        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (BOQ & Area)</a>
+        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (BOQ Pro)</a>
         <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
     </header>
 
@@ -39,7 +41,7 @@
                 <div class="inp-box"><label>เผื่อเศษ (%):</label><input type="number" id="wasteVal" value="5" oninput="calcBOQ()"></div>
             </div>
 
-            <div class="g-title">2. ตั้งค่าวัสดุปูพื้น & สีทาผนัง</div>
+            <div class="g-title">2. ตั้งค่าวัสดุปูพื้น & สี</div>
             <div class="inp-box">
                 <label>ขนาดกระเบื้องพื้น:</label>
                 <select id="tileSize" onchange="calcBOQ()">
@@ -50,34 +52,48 @@
                 </select>
             </div>
             <div class="inp-box">
-                <label>ประเภทสีทาผนัง (ตร.ม./แกลลอน):</label>
-                <select id="paintCov" onchange="calcBOQ()">
-                    <option value="35">สีน้ำอะคริลิก (35 ตร.ม./แกลลอน 3.785 ลิตร)</option>
-                    <option value="90">ถังใหญ่ 9 ลิตร (90 ตร.ม./ถัง)</option>
+                <label>ความกว้างแผ่นเมทัลชีท (ม.):</label>
+                <select id="roofW" onchange="calcBOQ()">
+                    <option value="0.76">ลอนมาตรฐาน (หน้ากว้าง 0.76 ม.)</option>
+                    <option value="0.75">ลอนสเปน / PU Foam (กว้าง 0.75 ม.)</option>
                 </select>
             </div>
 
             <div class="g-title">3. ประมาณราคาต่อหน่วย (บาท)</div>
             <div class="form-grid">
-                <div class="inp-box"><label>ค่ากระเบื้อง/ตร.ม.:</label><input type="number" id="pTile" value="350" oninput="calcBOQ()"></div>
+                <div class="inp-box"><label>อิฐมวลเบา/ก้อน:</label><input type="number" id="pBrick" value="22" oninput="calcBOQ()"></div>
+                <div class="inp-box"><label>ปูนก่อ+ฉาบ/ถุง:</label><input type="number" id="pCement" value="145" oninput="calcBOQ()"></div>
+            </div>
+            <div class="form-grid">
+                <div class="inp-box"><label>กระเบื้อง/ตร.ม.:</label><input type="number" id="pTile" value="350" oninput="calcBOQ()"></div>
                 <div class="inp-box"><label>ค่าแรงปู/ตร.ม.:</label><input type="number" id="pLabor" value="250" oninput="calcBOQ()"></div>
             </div>
             <div class="form-grid">
-                <div class="inp-box"><label>ค่าสี/แกลลอน:</label><input type="number" id="pPaint" value="650" oninput="calcBOQ()"></div>
-                <div class="inp-box"><label>ค่าฝ้า+โครง/ตร.ม.:</label><input type="number" id="pCeil" value="450" oninput="calcBOQ()"></div>
+                <div class="inp-box"><label>สีทาผนัง/แกลลอน:</label><input type="number" id="pPaint" value="650" oninput="calcBOQ()"></div>
+                <div class="inp-box"><label>ฝ้า+โครง/ตร.ม.:</label><input type="number" id="pCeil" value="450" oninput="calcBOQ()"></div>
             </div>
+            <div class="inp-box"><label>หลังคาเมทัลชีท+โครง/ตร.ม.:</label><input type="number" id="pRoof" value="580" oninput="calcBOQ()"></div>
         </div>
 
         <div class="workspace">
             <div class="top-bar">
-                <button class="btn-gold" onclick="sendToNote()">📝 ส่งสรุปเข้าสมุดโน้ตด้านข้าง</button>
-                <button class="t-btn" onclick="window.print()">🖨️ พิมพ์ใบประมาณราคา</button>
-                <button class="t-btn" onclick="resetForm()">↺ รีเซ็ตค่าเริ่มต้น</button>
+                <button class="btn-gold" onclick="downloadBOQImage()">🖼️ ดาวน์โหลดตาราง BOQ (.PNG)</button>
+                <button class="t-btn" onclick="sendToNote()">📝 ส่งเข้าสมุดโน้ต</button>
+                <button class="t-btn" onclick="window.print()">🖨️ พิมพ์ใบราคา</button>
+                <button class="t-btn" onclick="resetForm()">↺ รีเซ็ต</button>
+            </div>
+
+            <div class="chk-row">
+                <label><input type="checkbox" id="chkWall" checked onchange="calcBOQ()"> งานก่ออิฐ-ฉาบปูน</label>
+                <label><input type="checkbox" id="chkFloor" checked onchange="calcBOQ()"> งานปูกระเบื้อง</label>
+                <label><input type="checkbox" id="chkPaint" checked onchange="calcBOQ()"> งานทาสี</label>
+                <label><input type="checkbox" id="chkCeil" checked onchange="calcBOQ()"> งานฝ้าเพดาน</label>
+                <label><input type="checkbox" id="chkRoof" checked onchange="calcBOQ()"> งานหลังคาเมทัลชีท</label>
             </div>
 
             <div class="sum-cards">
                 <div class="s-card"><span>พื้นที่พื้น / ฝ้า</span><strong id="outArea">20.00 ตร.ม.</strong></div>
-                <div class="s-card"><span>แปลงเป็นตารางวา</span><strong id="outWah">5.00 ตร.ว.</strong></div>
+                <div class="s-card"><span>พื้นที่หลังคา (+ชายคา)</span><strong id="outRoofArea">24.00 ตร.ม.</strong></div>
                 <div class="s-card"><span>พื้นที่ผนัง 4 ด้าน</span><strong id="outWall">50.40 ตร.ม.</strong></div>
                 <div class="s-card" style="background:#ebd9b4;"><span>งบประมาณรวม</span><strong id="outTotal" style="color:#8f6420;">0 ฿</strong></div>
             </div>
@@ -95,65 +111,3 @@
             </table>
         </div>
     </div>
-
-    <script>
-        let summaryText = '';
-
-        function calcBOQ() {
-            const w = +wVal.value || 0, l = +lVal.value || 0, h = +hVal.value || 0;
-            const waste = 1 + ((+wasteVal.value || 0) / 100);
-            const area = w * l;
-            const wallArea = 2 * (w + l) * h;
-
-            outArea.innerText = area.toFixed(2) + ' ตร.ม.';
-            outWah.innerText = (area / 4).toFixed(2) + ' ตร.ว.';
-            outWall.innerText = wallArea.toFixed(2) + ' ตร.ม.';
-
-            const [tSqm, perBox] = tileSize.value.split('|').map(Number);
-            const tilesCount = Math.ceil((area * waste) / tSqm);
-            const boxesCount = Math.ceil(tilesCount / perBox);
-            const tileCost = Math.round(area * waste * (+pTile.value || 0));
-            const laborCost = Math.round(area * (+pLabor.value || 0));
-
-            const paintCans = Math.ceil((wallArea * 2 * waste) / (+paintCov.value || 35)); // ทา 2 เที่ยว
-            const paintCost = paintCans * (+pPaint.value || 0);
-
-            const ceilCost = Math.round(area * (+pCeil.value || 0));
-            const grandTotal = tileCost + laborCost + paintCost + ceilCost;
-
-            outTotal.innerText = grandTotal.toLocaleString() + ' ฿';
-
-            const rows = [
-                ['1. กระเบื้องปูพื้น (' + boxesCount + ' กล่อง)', tilesCount, 'แผ่น', tileCost],
-                ['2. ค่าแรงปูกระเบื้อง + ปูนกาว', area.toFixed(2), 'ตร.ม.', laborCost],
-                ['3. สีทาผนังภายใน (คำนวณทา 2 เที่ยว)', paintCans, 'แกลลอน/ถัง', paintCost],
-                ['4. งานฝ้าเพดานฉาบเรียบพร้อมโครงคร่าว', area.toFixed(2), 'ตร.ม.', ceilCost]
-            ];
-
-            boqBody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].toLocaleString()}</td></tr>`).join('') +
-                `<tr class="total-row"><td colspan="3" style="text-align:right;">รวมงบประมาณเบื้องต้นทั้งสิ้น</td><td>${grandTotal.toLocaleString()} บาท</td></tr>`;
-
-            summaryText = `📐 สรุป BOQ ห้องขนาด ${w}x${l} ม. (${area.toFixed(2)} ตร.ม.)\n` +
-                rows.map(r => `- ${r[0]}: ${r[1]} ${r[2]} = ${r[3].toLocaleString()} บ.`).join('\n') +
-                `\n💰 รวมทั้งสิ้น: ${grandTotal.toLocaleString()} บาท`;
-        }
-
-        function sendToNote() {
-            const old = localStorage.getItem('gold_studio_notes') || '';
-            localStorage.setItem('gold_studio_notes', (old ? old + '\n\n' : '') + summaryText);
-            const ta = document.getElementById('sbTextarea');
-            if (ta) ta.value = localStorage.getItem('gold_studio_notes');
-            alert('✅ ส่งรายการคำนวณ BOQ เข้าสมุดโน้ตแถบสไลด์ด้านซ้ายเรียบร้อยแล้ว!');
-        }
-
-        function resetForm() {
-            wVal.value = 4; lVal.value = 5; hVal.value = 2.8; wasteVal.value = 5;
-            pTile.value = 350; pLabor.value = 250; pPaint.value = 650; pCeil.value = 450;
-            calcBOQ();
-        }
-
-        calcBOQ();
-    </script>
-    <script src="sidebar.js"></script>
-</body>
-</html>
