@@ -1,7 +1,6 @@
 (function() {
     const style = document.createElement('style');
     style.innerHTML = `
-        /* ปุ่ม 3 ขีด มุมซ้ายบน */
         .sb-toggle {
             position: fixed; top: 15px; left: 20px; z-index: 1001;
             background: linear-gradient(135deg, #d4a656, #b58333); color: #fff;
@@ -12,7 +11,6 @@
         }
         .sb-toggle:hover { transform: scale(1.08); }
 
-        /* พื้นหลังเงาเบลอ (ค่อยๆ จางเข้าและออกช้าๆ) */
         .sb-backdrop {
             position: fixed; inset: 0; background: rgba(61, 50, 34, 0.25);
             backdrop-filter: blur(3px); z-index: 999;
@@ -21,12 +19,11 @@
         }
         .sb-backdrop.open { opacity: 1; visibility: visible; }
 
-        /* ตัวแถบเมนูสไลด์ด้านซ้าย + เอฟเฟกต์เงาตามช้าๆ ทั้งเข้าและออก */
         .sb-drawer {
-            position: fixed; top: 0; left: 0; width: 280px; height: 100vh;
+            position: fixed; top: 0; left: 0; width: 320px; height: 100vh;
             background: linear-gradient(180deg, #fffcf5 0%, #f4ebd9 100%);
             border-right: 2px solid #d4a656; z-index: 1000;
-            padding: 80px 22px 30px; display: flex; flex-direction: column; justify-content: space-between;
+            padding: 75px 20px 25px; display: flex; flex-direction: column; justify-content: space-between;
             transform: translateX(-105%);
             box-shadow: 0 0 0 rgba(138, 108, 62, 0);
             transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.75s ease-out;
@@ -36,28 +33,37 @@
             box-shadow: 25px 0 60px rgba(92, 70, 40, 0.28), 8px 0 25px rgba(212, 166, 86, 0.22);
         }
 
-        .sb-title { font-size: 0.82rem; font-weight: 700; color: #8f6420; margin-bottom: 12px; letter-spacing: 0.5px; border-bottom: 1px solid #e6d5b8; padding-bottom: 6px; }
-        .sb-menu { display: flex; flex-direction: column; gap: 10px; }
-        .sb-link {
-            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
-            background: #fffcf5; border: 1px solid #e6d5b8; border-radius: 10px;
-            text-decoration: none; color: #4a371c; font-weight: 600; font-size: 0.95rem;
-            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            box-shadow: 0 2px 8px rgba(138, 108, 62, 0.04);
+        .sb-header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e6d5b8; padding-bottom: 8px; margin-bottom: 12px; }
+        .sb-title { font-size: 0.9rem; font-weight: 700; color: #8f6420; }
+        .sb-status { font-size: 0.75rem; color: #b58333; font-weight: 600; }
+
+        .sb-note-wrap { flex: 1; display: flex; flex-direction: column; margin-bottom: 15px; }
+        .sb-note {
+            width: 100%; flex: 1; resize: none; padding: 14px;
+            background-color: #fffdf9;
+            background-image: linear-gradient(transparent 27px, #ebd9b4 28px);
+            background-size: 100% 28px;
+            line-height: 28px; font-size: 0.95rem; color: #3d3222;
+            border: 1.5px solid #d4a656; border-radius: 10px; outline: none;
+            box-shadow: inset 0 2px 6px rgba(138, 108, 62, 0.06);
         }
-        .sb-link:hover {
-            transform: translateX(6px); background: linear-gradient(135deg, #d4a656, #b58333);
-            color: #fff; border-color: #b58333; box-shadow: 0 6px 18px rgba(181, 131, 51, 0.25);
+        .sb-note:focus { border-color: #b58333; box-shadow: 0 0 0 3px rgba(212, 166, 86, 0.2); }
+
+        .sb-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+        .sb-btn {
+            flex: 1; padding: 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; border: 1px solid #d4a656; background: #f4ebd9; color: #5c4628; transition: 0.2s;
         }
-        .sb-footer { font-size: 0.8rem; color: #857052; text-align: center; border-top: 1px solid #e6d5b8; padding-top: 15px; }
+        .sb-btn:hover { background: #b58333; color: #fff; }
+
+        .sb-footer { font-size: 0.78rem; color: #857052; text-align: center; border-top: 1px solid #e6d5b8; padding-top: 12px; }
     `;
     document.head.appendChild(style);
 
-    // สร้างปุ่ม 3 ขีด และตัวแถบสไลด์
     const btn = document.createElement('button');
     btn.className = 'sb-toggle';
-    btn.innerHTML = '☰';
-    btn.title = 'เปิด/ปิดเมนูด้านข้าง';
+    btn.innerHTML = '📝';
+    btn.title = 'เปิด/ปิดกระดานจดรายละเอียด';
 
     const backdrop = document.createElement('div');
     backdrop.className = 'sb-backdrop';
@@ -65,28 +71,59 @@
     const drawer = document.createElement('aside');
     drawer.className = 'sb-drawer';
     drawer.innerHTML = `
-        <div>
-            <div class="sb-title">✨ เมนูระบบงานออกแบบ</div>
-            <div class="sb-menu">
-                <a href="index.html" class="sb-link">🏠 หน้าหลักสตูดิโอ</a>
-                <a href="crop.html" class="sb-link">✂️ 1. ระบบตัดภาพ & แต่งรูป</a>
-                <a href="blueprint.html" class="sb-link">📐 2. ระบบเขียนแบบ Blueprint</a>
-                <a href="viewer3d.html" class="sb-link">🧊 3. ระบบจำลองโมเดล 3D</a>
+        <div class="sb-note-wrap">
+            <div class="sb-header-row">
+                <span class="sb-title">📝 รายละเอียดเขียน / โน้ตงาน</span>
+                <span class="sb-status" id="sbStatus">บันทึกอัตโนมัติ</span>
             </div>
+            <textarea id="sbTextarea" class="sb-note" placeholder="พิมพ์รายละเอียดงาน ขนาดห้อง สเปควัสดุ หรือบันทึกช่วยจำที่นี่..."></textarea>
         </div>
-        <div class="sb-footer">GOLD DESIGN STUDIO<br>Workspace ครบวงจร</div>
+        <div>
+            <div class="sb-actions">
+                <button class="sb-btn" id="sbCopyBtn">📋 คัดลอกข้อความ</button>
+                <button class="sb-btn" id="sbClearBtn">🗑️ ล้างกระดาน</button>
+            </div>
+            <div class="sb-footer">GOLD DESIGN STUDIO<br>สมุดบันทึกประจำโปรเจกต์</div>
+        </div>
     `;
 
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
     document.body.appendChild(btn);
 
+    const textarea = document.getElementById('sbTextarea');
+    const status = document.getElementById('sbStatus');
+
+    // โหลดข้อความที่เคยพิมพ์ไว้
+    textarea.value = localStorage.getItem('gold_studio_notes') || '';
+
+    // บันทึกอัตโนมัติทุกครั้งที่พิมพ์
+    textarea.oninput = () => {
+        localStorage.setItem('gold_studio_notes', textarea.value);
+        status.innerText = 'กำลังบันทึก...';
+        clearTimeout(window.sbTimer);
+        window.sbTimer = setTimeout(() => { status.innerText = '✓ บันทึกแล้ว'; }, 500);
+    };
+
+    document.getElementById('sbCopyBtn').onclick = () => {
+        navigator.clipboard.writeText(textarea.value);
+        status.innerText = '✓ คัดลอกแล้ว';
+    };
+
+    document.getElementById('sbClearBtn').onclick = () => {
+        if (confirm('ต้องการล้างข้อความทั้งหมดใช่ไหมครับ?')) {
+            textarea.value = '';
+            localStorage.removeItem('gold_studio_notes');
+            status.innerText = 'ล้างข้อมูลแล้ว';
+        }
+    };
+
     let isOpen = false;
     function toggleMenu(state) {
         isOpen = typeof state === 'boolean' ? state : !isOpen;
         drawer.classList.toggle('open', isOpen);
         backdrop.classList.toggle('open', isOpen);
-        btn.innerHTML = isOpen ? '✕' : '☰';
+        btn.innerHTML = isOpen ? '✕' : '📝';
     }
 
     btn.onclick = () => toggleMenu();
