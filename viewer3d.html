@@ -1,3 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจำลอง 3D 30 ฟีเจอร์ | GOLD STUDIO</title>
+    <link rel="stylesheet" href="gold.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (3D Pro)</a>
+        <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
+    </header>
+    <div class="layout">
+        <div class="sidebar">
+            <div class="g-title">1. สร้างรูปทรงอาคาร & เรขาคณิต</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="buildShape('box')">1. กล่องอาคาร</button>
+                <button class="t-btn active" onclick="buildShape('gable')">2. บ้านทรงจั่ว</button>
+                <button class="t-btn" onclick="buildShape('hip')">3. หลังคาปั้นหยา</button>
+                <button class="t-btn" onclick="buildShape('cyl')">4. เสากลม 3D</button>
+                <button class="t-btn" onclick="buildShape('pyr')">5. พีระมิด</button>
+                <button class="t-btn" onclick="buildShape('hex')">6. อาคาร 6 เหลี่ยม</button>
+            </div>
+            <div class="g-title">2. ปรับสัดส่วนแกน X / Y / Z</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="scaleAxis(1.2, 1, 1)">7. กว้าง X (+)</button>
+                <button class="t-btn" onclick="scaleAxis(0.8, 1, 1)">8. กว้าง X (-)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1.2, 1)">9. สูง Y (+)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 0.8, 1)">10. สูง Y (-)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1, 1.2)">11. ลึก Z (+)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1, 0.8)">12. ลึก Z (-)</button>
+            </div>
+            <div class="g-title">3. มุมกล้องมาตรฐาน (Camera)</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="setCam(0.45, 0.65)">13. มุมมอง 3D</button>
+                <button class="t-btn" onclick="setCam(1.57, 0)">14. ด้านบน (Top)</button>
+                <button class="t-btn" onclick="setCam(0, 0)">15. ด้านหน้า (Front)</button>
+                <button class="t-btn" onclick="setCam(0, 1.57)">16. ด้านข้าง (Side)</button>
+                <button class="t-btn" onclick="zoom = Math.min(350, zoom + 20)">17. ซูมเข้า (+)</button>
+                <button class="t-btn" onclick="zoom = Math.max(40, zoom - 20)">18. ซูมออก (-)</button>
+            </div>
+            <div class="g-title">4. การหมุน & ระบบช่วยแสดงผล</div>
+            <div class="b-grid">
+                <button class="t-btn" id="spinBtn" onclick="autoSpin=!autoSpin; this.classList.toggle('active')">19. หมุนอัตโนมัติ</button>
+                <button class="t-btn" onclick="spinSpd = spinSpd === 0.015 ? 0.04 : 0.015">20. เร่งความเร็ว</button>
+                <button class="t-btn active" onclick="showAxes=!showAxes; this.classList.toggle('active')">21. แกน X-Y-Z</button>
+                <button class="t-btn active" onclick="showGrid=!showGrid; this.classList.toggle('active')">22. ตารางพื้น 3D</button>
+            </div>
+            <div class="g-title">5. วัสดุสี & โหมดเส้นโครงร่าง</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="setTheme('#f4ebd9', '#9c6d24')">23. โทนทองไข่</button>
+                <button class="t-btn" onclick="setTheme('#16324f', '#ffffff')">24. โทน Blueprint</button>
+                <button class="t-btn" onclick="setTheme('#ffffff', '#222222')">25. โทนโมเดลขาว</button>
+                <button class="t-btn active" onclick="showDots=!showDots; this.classList.toggle('active')">26. จุดยอด</button>
+            </div>
+        </div>
+        <div class="workspace">
+            <div class="top-bar">
+                <button class="btn-gold" onclick="objIn.click()">27. นำเข้าไฟล์ .OBJ</button>
+                <input type="file" id="objIn" accept=".obj" style="display:none" onchange="loadOBJ(this)">
+                <button class="t-btn" onclick="measureModel()">28. วัดขนาด & ปริมาตร</button>
+                <button class="t-btn" onclick="exportOBJ()">29. ส่งออกไฟล์ .OBJ</button>
+                <button class="btn-gold" onclick="saveSnap()">30. บันทึกภาพ (.PNG)</button>
+            </div>
+            <div id="dimInfo" style="background:#f4ebd9;border:1px solid #e6d5b8;padding:8px;border-radius:8px;font-size:0.85rem;margin-bottom:12px;font-weight:600;">ขนาดโมเดล: กว้าง 4.00 ม. × สูง 5.40 ม. × ลึก 4.00 ม.</div>
+            <canvas id="cv" width="800" height="450" style="border:3px solid #d4a656;cursor:grab;"></canvas>
+            <p style="font-size:0.82rem; color:#736044; margin-top:10px;">ลากไฟล์ .OBJ มาวางในกรอบเพื่อเปิดโมเดล | คลิกซ้ายค้างเพื่อหมุน 360° | เลื่อนลูกกลิ้งเพื่อซูม</p>
+        </div>
+    </div>
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
         const ws = document.querySelector('.workspace');
@@ -49,7 +119,7 @@
         function measureModel() {
             const xs = verts.map(v => v[0]), ys = verts.map(v => v[1]), zs = verts.map(v => v[2]);
             const w = (Math.max(...xs) - Math.min(...xs)) * 2, h = (Math.max(...ys) - Math.min(...ys)) * 2, l = (Math.max(...zs) - Math.min(...zs)) * 2;
-            alert(`📏 สรุปขนาดโมเดล 3D:\n• กว้าง (X): ${w.toFixed(2)} เมตร\n• สูง (Y): ${h.toFixed(2)} เมตร\n• ลึก (Z): ${l.toFixed(2)} เมตร\n• พื้นที่ฐาน: ${(w * l).toFixed(2)} ตร.ม.\n• ปริมาตรโดยประมาณ: ${(w * h * l).toFixed(2)} ลบ.ม.`);
+            alert(`สรุปขนาดโมเดล 3D:\n• กว้าง (X): ${w.toFixed(2)} เมตร\n• สูง (Y): ${h.toFixed(2)} เมตร\n• ลึก (Z): ${l.toFixed(2)} เมตร\n• พื้นที่ฐาน: ${(w * l).toFixed(2)} ตร.ม.\n• ปริมาตรโดยประมาณ: ${(w * h * l).toFixed(2)} ลบ.ม.`);
         }
 
         function readOBJFile(file) {
@@ -74,7 +144,6 @@
         }
         const loadOBJ = inp => readOBJFile(inp.files[0]);
 
-        // ระบบ Drag & Drop ลากไฟล์ .OBJ มาวางบนพื้นที่ทำงาน
         ws.ondragover = e => { e.preventDefault(); ws.style.outline = '3px dashed #b58333'; };
         ws.ondragleave = () => { ws.style.outline = 'none'; };
         ws.ondrop = e => { e.preventDefault(); ws.style.outline = 'none'; if (e.dataTransfer.files[0]) readOBJFile(e.dataTransfer.files[0]); };
@@ -134,5 +203,8 @@
         }
         renderLoop();
     </script>
+    <script src="icons.js"></script>
+    <script src="sidebar.js?v=3"></script>
 </body>
 </html>
+
