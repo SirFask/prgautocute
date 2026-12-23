@@ -10,17 +10,24 @@
         .inp-box { margin-bottom: 8px; text-align: left; }
         .inp-box label { display: block; font-size: 0.76rem; font-weight: 700; color: #5c4628; margin-bottom: 2px; }
         .inp-box input, .inp-box select { width: 100%; padding: 7px; border: 1px solid #d4a656; border-radius: 6px; background: #fffdf9; color: #3d3222; font-size: 0.82rem; }
-        .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
-        .s-card { background: #f4ebd9; border: 1px solid #d4a656; border-radius: 10px; padding: 12px; }
-        .s-card span { display: block; font-size: 0.76rem; color: #7a5821; font-weight: 600; }
+        
+        .sum-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; width: 100%; flex-shrink: 0; }
+        .s-card { background: #f4ebd9; border: 1px solid #d4a656; border-radius: 8px; padding: 10px; }
+        .s-card span { display: block; font-size: 0.75rem; color: #7a5821; font-weight: 600; }
         .s-card strong { font-size: 1.15rem; color: #4a371c; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; background: #fffdf9; }
-        th { background: #ebd9b4; color: #4a371c; padding: 9px; border: 1px solid #d4a656; }
-        td { padding: 8px; border: 1px solid #e6d5b8; text-align: center; }
-        td:first-child { text-align: left; font-weight: 600; }
-        .total-row { background: #f4ebd9; font-weight: 700; font-size: 0.95rem; color: #8f6420; }
-        .chk-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; font-size: 0.82rem; font-weight: 600; color: #5c4628; }
+        
+        .chk-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; font-size: 0.8rem; font-weight: 600; color: #5c4628; flex-shrink: 0; }
         .chk-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; background: #f4ebd9; padding: 4px 10px; border-radius: 6px; border: 1px solid #e6d5b8; }
+
+        /* ขยายพื้นที่ตารางให้เต็มความสูงแนวตั้งที่เหลือทั้งหมด */
+        .table-wrap { flex: 1; width: 100%; display: flex; flex-direction: column; overflow-y: auto; border: 1.5px solid #d4a656; border-radius: 8px; background: #fffdf9; }
+        table { width: 100%; height: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th { background: #ebd9b4; color: #4a371c; padding: 11px; border-bottom: 1.5px solid #d4a656; position: sticky; top: 0; z-index: 5; }
+        td { padding: 10px 12px; border-bottom: 1px solid #e6d5b8; border-right: 1px solid #f0e4cc; text-align: center; }
+        td:first-child { text-align: left; font-weight: 600; }
+        tr:hover td { background: #fbf7ed; }
+        .total-row td { background: #f4ebd9 !important; font-weight: 700; font-size: 1rem; color: #8f6420; border-top: 2px solid #d4a656; border-bottom: none; position: sticky; bottom: 0; }
+        .del-custom { background: #e63946; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; margin-left: 6px; }
     </style>
 </head>
 <body>
@@ -41,7 +48,7 @@
                 <div class="inp-box"><label>เผื่อเศษ (%):</label><input type="number" id="wasteVal" value="5" oninput="calcBOQ()"></div>
             </div>
 
-            <div class="g-title">2. ตั้งค่าวัสดุปูพื้น & สี</div>
+            <div class="g-title">2. ตั้งค่าวัสดุปูพื้น & หลังคา</div>
             <div class="inp-box">
                 <label>ขนาดกระเบื้องพื้น:</label>
                 <select id="tileSize" onchange="calcBOQ()">
@@ -77,10 +84,11 @@
 
         <div class="workspace">
             <div class="top-bar">
-                <button class="btn-gold" onclick="downloadBOQImage()">🖼️ ดาวน์โหลดตาราง BOQ (.PNG)</button>
-                <button class="t-btn" onclick="sendToNote()">📝 ส่งเข้าสมุดโน้ต</button>
-                <button class="t-btn" onclick="window.print()">🖨️ พิมพ์ใบราคา</button>
-                <button class="t-btn" onclick="resetForm()">↺ รีเซ็ต</button>
+                <button class="btn-gold" onclick="downloadBOQImage()">ดาวน์โหลดตาราง BOQ (.PNG)</button>
+                <button class="t-btn" onclick="addCustomItem()">+ เพิ่มรายการวัสดุเอง</button>
+                <button class="t-btn" onclick="sendToNote()">ส่งเข้าสมุดโน้ต</button>
+                <button class="t-btn" onclick="window.print()">พิมพ์ใบราคา</button>
+                <button class="t-btn" onclick="resetForm()">รีเซ็ต</button>
             </div>
 
             <div class="chk-row">
@@ -95,31 +103,49 @@
                 <div class="s-card"><span>พื้นที่พื้น / ฝ้า</span><strong id="outArea">20.00 ตร.ม.</strong></div>
                 <div class="s-card"><span>พื้นที่หลังคา (+ชายคา)</span><strong id="outRoofArea">24.00 ตร.ม.</strong></div>
                 <div class="s-card"><span>พื้นที่ผนัง 4 ด้าน</span><strong id="outWall">50.40 ตร.ม.</strong></div>
-                <div class="s-card" style="background:#ebd9b4;"><span>งบประมาณรวม</span><strong id="outTotal" style="color:#8f6420;">0 ฿</strong></div>
+                <div class="s-card" style="background:#ebd9b4;"><span>งบประมาณรวม</span><strong id="outTotal" style="color:#8f6420;">0 บาท</strong></div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>รายการวัสดุและงานก่อสร้าง</th>
-                        <th>ปริมาณ (เผื่อเศษ)</th>
-                        <th>หน่วย</th>
-                        <th>ราคารวม (บาท)</th>
-                    </tr>
-                </thead>
-                <tbody id="boqBody"></tbody>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รายการวัสดุและงานก่อสร้าง</th>
+                            <th>ปริมาณ (เผื่อเศษ)</th>
+                            <th>หน่วย</th>
+                            <th>ราคารวม (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="boqBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
     <script>
-        let currentRows = [], currentTotal = 0, summaryText = '';
+        let currentRows = [], customRows = [], currentTotal = 0, summaryText = '';
+
+        function addCustomItem() {
+            const name = prompt('ชื่อรายการวัสดุ / งานเพิ่มเติม (เช่น ประตูไม้สักพร้อมวงกบ):');
+            if (!name) return;
+            const qty = prompt('ปริมาณ (เช่น 2):', '1');
+            if (!qty) return;
+            const unit = prompt('หน่วย (เช่น ชุด, ตร.ม., เหมา):', 'ชุด') || 'ชุด';
+            const price = +prompt('ราคารวมทั้งหมดของรายการนี้ (บาท):', '4500') || 0;
+            customRows.push([name, qty, unit, price]);
+            calcBOQ();
+        }
+
+        function delCustom(idx) {
+            customRows.splice(idx, 1);
+            calcBOQ();
+        }
 
         function calcBOQ() {
             const w = +wVal.value || 0, l = +lVal.value || 0, h = +hVal.value || 0;
             const waste = 1 + ((+wasteVal.value || 0) / 100);
             const area = w * l;
             const wallArea = 2 * (w + l) * h;
-            const roofArea = (w + 0.6) * (l + 0.6); // เผื่อชายคายื่นด้านละ 30 ซม.
+            const roofArea = (w + 0.6) * (l + 0.6);
 
             outArea.innerText = area.toFixed(2) + ' ตร.ม.';
             outRoofArea.innerText = roofArea.toFixed(2) + ' ตร.ม.';
@@ -127,55 +153,56 @@
 
             const rows = [];
 
-            // 1. งานก่ออิฐมวลเบา & ปูนฉาบ (8.33 ก้อน/ตร.ม. , ปูนก่อ+ฉาบ ~0.55 ถุง/ตร.ม.)
             if (chkWall.checked) {
                 const bricks = Math.ceil(wallArea * 8.33 * waste);
                 const cementBags = Math.ceil(wallArea * 0.55 * waste);
-                rows.push(['1. อิฐมวลเบา (ขนาด 20x60 ซม.)', bricks, 'ก้อน', Math.round(bricks * (+pBrick.value || 0))]);
-                rows.push(['2. ปูนก่อ + ปูนฉาบสำเร็จรูป (50 กก.)', cementBags, 'ถุง', Math.round(cementBags * (+pCement.value || 0))]);
+                rows.push({ name: '1. อิฐมวลเบา (ขนาด 20x60 ซม.)', qty: bricks, unit: 'ก้อน', price: Math.round(bricks * (+pBrick.value || 0)) });
+                rows.push({ name: '2. ปูนก่อ + ปูนฉาบสำเร็จรูป (50 กก.)', qty: cementBags, unit: 'ถุง', price: Math.round(cementBags * (+pCement.value || 0)) });
             }
 
-            // 2. งานปูกระเบื้องพื้น
             if (chkFloor.checked) {
                 const [tSqm, perBox] = tileSize.value.split('|').map(Number);
                 const tiles = Math.ceil((area * waste) / tSqm);
                 const boxes = Math.ceil(tiles / perBox);
-                rows.push([`3. กระเบื้องปูพื้น (${boxes} กล่อง)`, tiles, 'แผ่น', Math.round(area * waste * (+pTile.value || 0))]);
-                rows.push(['4. ค่าแรงปูกระเบื้อง + ปูนกาว', area.toFixed(2), 'ตร.ม.', Math.round(area * (+pLabor.value || 0))]);
+                rows.push({ name: `3. กระเบื้องปูพื้น (${boxes} กล่อง)`, qty: tiles, unit: 'แผ่น', price: Math.round(area * waste * (+pTile.value || 0)) });
+                rows.push({ name: '4. ค่าแรงปูกระเบื้อง + ปูนกาว', qty: area.toFixed(2), unit: 'ตร.ม.', price: Math.round(area * (+pLabor.value || 0)) });
             }
 
-            // 3. งานสีทาผนัง (ทา 2 เที่ยว ครอบคลุม 35 ตร.ม./แกลลอน)
             if (chkPaint.checked) {
                 const cans = Math.ceil((wallArea * 2 * waste) / 35);
-                rows.push(['5. สีน้ำอะคริลิกทาผนัง (คำนวณ 2 เที่ยว)', cans, 'แกลลอน', cans * (+pPaint.value || 0)]);
+                rows.push({ name: '5. สีน้ำอะคริลิกทาผนัง (คำนวณ 2 เที่ยว)', qty: cans, unit: 'แกลลอน', price: cans * (+pPaint.value || 0) });
             }
 
-            // 4. งานฝ้าเพดาน
             if (chkCeil.checked) {
-                rows.push(['6. งานฝ้าเพดานฉาบเรียบพร้อมโครงคร่าว', area.toFixed(2), 'ตร.ม.', Math.round(area * (+pCeil.value || 0))]);
+                rows.push({ name: '6. งานฝ้าเพดานฉาบเรียบพร้อมโครงคร่าว', qty: area.toFixed(2), unit: 'ตร.ม.', price: Math.round(area * (+pCeil.value || 0)) });
             }
 
-            // 5. งานหลังคาเมทัลชีท
             if (chkRoof.checked) {
                 const rWidth = +roofW.value || 0.76;
                 const sheets = Math.ceil((w + 0.6) / rWidth);
                 const sheetLen = (l + 0.6).toFixed(2);
-                rows.push([`7. หลังคาเมทัลชีท (ยาว ${sheetLen} ม./แผ่น) + โครง`, `${sheets} แผ่น (${roofArea.toFixed(1)} ตร.ม.)`, 'ชุด', Math.round(roofArea * (+pRoof.value || 0))]);
+                rows.push({ name: `7. หลังคาเมทัลชีท (ยาว ${sheetLen} ม./แผ่น) + โครง`, qty: `${sheets} แผ่น (${roofArea.toFixed(1)} ตร.ม.)`, unit: 'ชุด', price: Math.round(roofArea * (+pRoof.value || 0)) });
             }
 
+            customRows.forEach((c, idx) => {
+                rows.push({ name: c[0], qty: c[1], unit: c[2], price: c[3], customIdx: idx });
+            });
+
             currentRows = rows;
-            currentTotal = rows.reduce((sum, r) => sum + r[3], 0);
-            outTotal.innerText = currentTotal.toLocaleString() + ' ฿';
+            currentTotal = rows.reduce((sum, r) => sum + r.price, 0);
+            outTotal.innerText = currentTotal.toLocaleString() + ' บาท';
 
-            boqBody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].toLocaleString()}</td></tr>`).join('') +
-                `<tr class="total-row"><td colspan="3" style="text-align:right;">รวมงบประมาณเบื้องต้นทั้งสิ้น</td><td>${currentTotal.toLocaleString()} บาท</td></tr>`;
+            boqBody.innerHTML = rows.map(r => {
+                const delBtn = typeof r.customIdx === 'number' ? `<button class="del-custom" onclick="delCustom(${r.customIdx})">ลบ</button>` : '';
+                return `<tr><td>${r.name}${delBtn}</td><td>${r.qty}</td><td>${r.unit}</td><td>${r.price.toLocaleString()}</td></tr>`;
+            }).join('') +
+            `<tr class="total-row"><td colspan="3" style="text-align:right;">รวมงบประมาณเบื้องต้นทั้งสิ้น</td><td>${currentTotal.toLocaleString()} บาท</td></tr>`;
 
-            summaryText = `📐 สรุป BOQ อาคารขนาด ${w}x${l}x${h} ม. (พื้น ${area.toFixed(2)} ตร.ม.)\n` +
-                rows.map(r => `- ${r[0]}: ${r[1]} ${r[2]} = ${r[3].toLocaleString()} บ.`).join('\n') +
-                `\n💰 รวมทั้งสิ้น: ${currentTotal.toLocaleString()} บาท`;
+            summaryText = `สรุป BOQ อาคารขนาด ${w}x${l}x${h} ม. (พื้น ${area.toFixed(2)} ตร.ม.)\n` +
+                rows.map(r => `- ${r.name}: ${r.qty} ${r.unit} = ${r.price.toLocaleString()} บ.`).join('\n') +
+                `\nรวมทั้งสิ้น: ${currentTotal.toLocaleString()} บาท`;
         }
 
-        // สร้างและดาวน์โหลดตาราง BOQ เป็นภาพ .PNG คมชัด (Pure HTML5 Canvas)
         function downloadBOQImage() {
             const cv = document.createElement('canvas');
             const rowH = 38, headerH = 140, footerH = 85;
@@ -183,17 +210,14 @@
             cv.height = headerH + (currentRows.length + 1) * rowH + footerH;
             const ctx = cv.getContext('2d');
 
-            // พื้นหลังสีทองไข่ + กรอบทอง
             ctx.fillStyle = '#fbf7ed'; ctx.fillRect(0, 0, cv.width, cv.height);
             ctx.strokeStyle = '#b58333'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
 
-            // หัวเอกสาร
             ctx.fillStyle = '#4a371c'; ctx.font = 'bold 22px system-ui, sans-serif';
             ctx.fillText('GOLD DESIGN STUDIO | ใบประมาณราคาและวัสดุเบื้องต้น (BOQ)', 30, 50);
             ctx.fillStyle = '#736044'; ctx.font = '15px system-ui, sans-serif';
             ctx.fillText(`ขนาดพื้นที่: กว้าง ${wVal.value} ม. × ยาว ${lVal.value} ม. × สูง ${hVal.value} ม. (พื้นที่พื้น ${(wVal.value*lVal.value).toFixed(2)} ตร.ม. | เผื่อเศษ ${wasteVal.value}%)`, 30, 82);
 
-            // หัวตาราง
             let y = 105;
             ctx.fillStyle = '#ebd9b4'; ctx.fillRect(30, y, cv.width - 60, rowH);
             ctx.strokeStyle = '#d4a656'; ctx.lineWidth = 1.5; ctx.strokeRect(30, y, cv.width - 60, rowH);
@@ -203,21 +227,19 @@
             ctx.fillText('หน่วย', 610, y + 24);
             ctx.fillText('ราคารวม (บาท)', 710, y + 24);
 
-            // รายการแต่ละบรรทัด
             y += rowH;
             currentRows.forEach((r, idx) => {
                 ctx.fillStyle = idx % 2 === 0 ? '#fffcf5' : '#f9f3e6';
                 ctx.fillRect(30, y, cv.width - 60, rowH);
                 ctx.strokeRect(30, y, cv.width - 60, rowH);
                 ctx.fillStyle = '#3d3222'; ctx.font = '14px system-ui, sans-serif';
-                ctx.fillText(String(r[0]), 45, y + 24);
-                ctx.fillText(String(r[1]), 480, y + 24);
-                ctx.fillText(String(r[2]), 610, y + 24);
-                ctx.fillText(r[3].toLocaleString(), 720, y + 24);
+                ctx.fillText(String(r.name), 45, y + 24);
+                ctx.fillText(String(r.qty), 480, y + 24);
+                ctx.fillText(String(r.unit), 610, y + 24);
+                ctx.fillText(r.price.toLocaleString(), 720, y + 24);
                 y += rowH;
             });
 
-            // แถวสรุปยอดรวม
             ctx.fillStyle = '#f4ebd9'; ctx.fillRect(30, y, cv.width - 60, rowH + 6);
             ctx.strokeRect(30, y, cv.width - 60, rowH + 6);
             ctx.fillStyle = '#8f6420'; ctx.font = 'bold 16px system-ui, sans-serif';
@@ -235,17 +257,19 @@
             localStorage.setItem('gold_studio_notes', (old ? old + '\n\n' : '') + summaryText);
             const ta = document.getElementById('sbTextarea');
             if (ta) ta.value = localStorage.getItem('gold_studio_notes');
-            alert('✅ ส่งรายการคำนวณ BOQ เข้าสมุดโน้ตแถบสไลด์ด้านซ้ายเรียบร้อยแล้ว!');
+            alert('ส่งรายการคำนวณ BOQ เข้าสมุดโน้ตแถบสไลด์ด้านซ้ายเรียบร้อยแล้ว!');
         }
 
         function resetForm() {
             wVal.value = 4; lVal.value = 5; hVal.value = 2.8; wasteVal.value = 5;
             pBrick.value = 22; pCement.value = 145; pTile.value = 350; pLabor.value = 250; pPaint.value = 650; pCeil.value = 450; pRoof.value = 580;
+            customRows = [];
             calcBOQ();
         }
 
         calcBOQ();
     </script>
-    <script src="sidebar.js"></script>
+    <script src="icons.js"></script>
+    <script src="sidebar.js?v=3"></script>
 </body>
 </html>
