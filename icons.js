@@ -7,6 +7,16 @@ const GOLD_ICONS = {
     sparkle: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>`
 };
 
+function cleanAllNumbers() {
+    document.querySelectorAll('.t-btn, .btn-gold, .slider-box, .card h3, .g-title, .sb-file-item strong, th, td').forEach(el => {
+        el.childNodes.forEach(node => {
+            if (node.nodeType === 3) {
+                node.nodeValue = node.nodeValue.replace(/^\s*\d+\.\s*/, '');
+            }
+        });
+    });
+}
+
 function renderGoldIcons() {
     document.querySelectorAll('[data-icon]').forEach(el => {
         const key = el.getAttribute('data-icon');
@@ -17,14 +27,8 @@ function renderGoldIcons() {
             el.style.verticalAlign = 'middle';
         }
     });
-
-    // ลบตัวเลขนำหน้าปุ่มเครื่องมือ การ์ดหน้าหลัก และหัวข้อหมวดย่อยทั้งหมดอัตโนมัติ
-    document.querySelectorAll('.t-btn, .btn-gold, .slider-box, .card h3, .g-title').forEach(el => {
-        el.childNodes.forEach(node => {
-            if (node.nodeType === 3) {
-                node.nodeValue = node.nodeValue.replace(/^\s*\d+\.\s*/, '');
-            }
-        });
-    });
+    cleanAllNumbers();
 }
+
 renderGoldIcons();
+window.addEventListener('DOMContentLoaded', renderGoldIcons);
