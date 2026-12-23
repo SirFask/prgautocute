@@ -3,68 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบตัดภาพ & แต่งรูป | GOLD STUDIO</title>
+    <title>Image Editor (Photopea Style) | GOLD STUDIO</title>
     <link rel="stylesheet" href="gold.css">
 </head>
 <body>
     <header>
-        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (Image Pro)</a>
+        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (Photo Editor)</a>
         <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
     </header>
     <div class="layout">
         <div class="sidebar">
-            <div class="g-title">1. ครอป & สัดส่วนภาพ</div>
+            <div class="g-title">Crop & Transform (ตัดและหมุน)</div>
             <div class="b-grid">
-                <button class="t-btn active" onclick="setRatio(0, this)">1. อิสระ</button>
-                <button class="t-btn" onclick="setRatio(1, this)">2. 1:1</button>
-                <button class="t-btn" onclick="setRatio(4/3, this)">3. 4:3</button>
-                <button class="t-btn" onclick="setRatio(16/9, this)">4. 16:9</button>
-                <button class="t-btn" onclick="setRatio(3/4, this)">5. 3:4</button>
-                <button class="t-btn" onclick="applyCrop(true)">6. ตัดวงกลม</button>
+                <button class="t-btn active" onclick="setTool('crop', 0, this)">Crop อิสระ</button>
+                <button class="t-btn" onclick="setTool('crop', 1, this)">Crop 1:1</button>
+                <button class="t-btn" onclick="setTool('crop', 4/3, this)">Crop 4:3</button>
+                <button class="t-btn" onclick="setTool('crop', 16/9, this)">Crop 16:9</button>
+                <button class="t-btn" onclick="applyCrop(false)">ยืนยันครอป</button>
+                <button class="t-btn" onclick="applyCrop(true)">ตัดวงกลม</button>
+                <button class="t-btn" onclick="rotImg(-90)">หมุนซ้าย 90°</button>
+                <button class="t-btn" onclick="rotImg(90)">หมุนขวา 90°</button>
+                <button class="t-btn" onclick="flipImg(true)">พลิกแนวนอน</button>
+                <button class="t-btn" onclick="flipImg(false)">พลิกแนวตั้ง</button>
             </div>
-            <button class="btn-gold" style="width:100%; margin-top:5px;" onclick="applyCrop(false)">ยืนยันตัดตามกรอบ</button>
-            <div class="g-title">2. หมุน & พลิกภาพ</div>
+
+            <div class="g-title">Brush & Retouch (แปรงและยางลบ)</div>
             <div class="b-grid">
-                <button class="t-btn" onclick="rotImg(-90)">7. หมุนซ้าย</button>
-                <button class="t-btn" onclick="rotImg(90)">8. หมุนขวา</button>
-                <button class="t-btn" onclick="flipImg(true)">9. พลิกซ้าย-ขวา</button>
-                <button class="t-btn" onclick="flipImg(false)">10. พลิกบน-ล่าง</button>
+                <button class="t-btn" onclick="setTool('brush', 0, this)">แปรงทาสี (Brush)</button>
+                <button class="t-btn" onclick="setTool('eraser', 0, this)">ยางลบ (Eraser)</button>
+                <button class="t-btn" onclick="setTool('picker', 0, this)">ดูดสี (Eyedropper)</button>
+                <button class="t-btn" onclick="addWm()">พิมพ์ข้อความ (Text)</button>
             </div>
-            <div class="g-title">3. ลบพื้นหลัง & สีโปร่งใส</div>
-            <div class="slider-box">11. ความละเอียดลบสี: <span id="tolVal">35</span><input type="range" id="tol" min="5" max="120" value="35" oninput="tolVal.innerText=this.value"></div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="rmColor(255,255,255)">12. ลบพื้นขาว</button>
-                <button class="t-btn" id="wandBtn" onclick="wandMode=!wandMode; this.classList.toggle('active')">13. จิ้มดูดสีลบ</button>
-                <button class="t-btn" onclick="fillBg('#ffffff')">14. เติมพื้นขาว</button>
-                <button class="t-btn" onclick="fillBg('#fbf7ed')">15. เติมทองไข่</button>
+            <div class="slider-box" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                <span>สีแปรง:</span>
+                <input type="color" id="bCol" value="#b58333" style="width:45px;height:24px;border:none;cursor:pointer;">
+                <span>ขนาด: <span id="bSzVal">12</span>px</span>
+                <input type="range" id="bSz" min="2" max="60" value="12" oninput="bSzVal.innerText=this.value" style="flex:1;">
             </div>
-            <div class="g-title">4. ปรับแสง & ฟิลเตอร์สี</div>
-            <div class="slider-box">16. สว่าง: <input type="range" id="br" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
-            <div class="slider-box">17. คมชัด: <input type="range" id="ct" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
-            <div class="slider-box">18. อิ่มสี: <input type="range" id="st" min="0" max="200" value="100" oninput="pvF()" onchange="cmF()"></div>
+
+            <div class="g-title">Magic Wand (ลบพื้นหลัง)</div>
+            <div class="slider-box">Tolerance (ความละเอียด): <span id="tolVal">35</span><input type="range" id="tol" min="5" max="120" value="35" oninput="tolVal.innerText=this.value"></div>
             <div class="b-grid">
-                <button class="t-btn" onclick="pxF('gray')">19. ขาวดำ</button>
-                <button class="t-btn" onclick="pxF('sepia')">20. ซีเปีย</button>
-                <button class="t-btn" onclick="pxF('invert')">21. กลับสี</button>
-                <button class="t-btn" onclick="pxF('sketch')">22. ลายเส้น</button>
+                <button class="t-btn" onclick="setTool('wand', 0, this)">Magic Wand จิ้มลบ</button>
+                <button class="t-btn" onclick="rmColor(255,255,255)">ลบพื้นหลังสีขาว</button>
+                <button class="t-btn" onclick="fillBg('#ffffff')">เติมพื้นขาว</button>
+                <button class="t-btn" onclick="fillBg(bCol.value)">เติมสีที่เลือก</button>
             </div>
-            <div class="g-title">5. เอฟเฟกต์ ขนาด & ลายน้ำ</div>
+
+            <div class="g-title">Adjustments (ปรับแสงและสี)</div>
+            <div class="slider-box">Brightness (สว่าง): <input type="range" id="br" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
+            <div class="slider-box">Contrast (คมชัด): <input type="range" id="ct" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
+            <div class="slider-box">Saturation (อิ่มสี): <input type="range" id="st" min="0" max="200" value="100" oninput="pvF()" onchange="cmF()"></div>
+            <div class="slider-box">Hue (เปลี่ยนเฉดสี): <input type="range" id="hu" min="0" max="360" value="0" oninput="pvF()" onchange="cmF()"></div>
             <div class="b-grid">
-                <button class="t-btn" onclick="blurImg()">23. เบลอภาพ</button>
-                <button class="t-btn" onclick="addBorder()">24. กรอบทอง</button>
-                <button class="t-btn" onclick="scaleImg(0.5)">25. ย่อ 50%</button>
-                <button class="t-btn" onclick="scaleImg(1.5)">26. ขยาย 150%</button>
-                <button class="t-btn" style="grid-column:span 2;" onclick="addWm()">27. ใส่ข้อความ / ลายน้ำ</button>
+                <button class="t-btn" onclick="pxF('gray')">Desaturate (ขาวดำ)</button>
+                <button class="t-btn" onclick="pxF('sepia')">Sepia (ซีเปีย)</button>
+                <button class="t-btn" onclick="pxF('invert')">Invert (กลับสี)</button>
+                <button class="t-btn" onclick="pxF('sketch')">Find Edges (ลายเส้น)</button>
+            </div>
+
+            <div class="g-title">Filter & Image Size (ฟิลเตอร์และขนาด)</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="blurImg()">Gaussian Blur</button>
+                <button class="t-btn" onclick="sharpenImg()">Sharpen (คมชัด)</button>
+                <button class="t-btn" onclick="scaleImg(0.5)">Image Size 50%</button>
+                <button class="t-btn" onclick="scaleImg(1.5)">Image Size 150%</button>
+                <button class="t-btn" style="grid-column:span 2;" onclick="addBorder()">Stroke (ใส่เส้นขอบภาพ)</button>
             </div>
         </div>
         <div class="workspace">
             <div class="top-bar">
-                <button class="btn-gold" onclick="fIn.click()">เลือกรูปภาพ</button>
+                <button class="btn-gold" onclick="fIn.click()">Open (เปิดรูปภาพ)</button>
                 <input type="file" id="fIn" accept="image/*" style="display:none" onchange="loadF(this)">
-                <button class="t-btn" onclick="undo()">28. ย้อนกลับ</button>
-                <button class="t-btn" onclick="resetAll()">29. รีเซ็ต</button>
-                <select id="fmt" class="t-btn"><option value="png">.PNG</option><option value="jpeg">.JPG</option><option value="webp">.WEBP</option></select>
-                <button class="btn-gold" onclick="dlImg()">30. ดาวน์โหลด</button>
+                <button class="t-btn" onclick="undo()">Step Backward (ย้อนกลับ)</button>
+                <button class="t-btn" onclick="resetAll()">Revert (รีเซ็ตต้นฉบับ)</button>
+                <select id="fmt" class="t-btn"><option value="png">Export .PNG</option><option value="jpeg">Export .JPG</option><option value="webp">Export .WEBP</option></select>
+                <button class="btn-gold" onclick="dlImg()">Export As (บันทึกภาพ)</button>
             </div>
             <div class="canvas-wrap"><canvas id="cv" width="960" height="580"></canvas></div>
         </div>
@@ -72,12 +86,12 @@
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
         const ws = document.querySelector('.workspace');
-        let orig = null, hist = [], snap = null, box = null, drag = false, wandMode = false, ratio = 0, x0 = 0, y0 = 0;
+        let orig = null, hist = [], snap = null, box = null, drag = false, tool = 'crop', ratio = 0, x0 = 0, y0 = 0;
 
         const getPos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
-        const save = () => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 10) hist.shift(); snap = hist[hist.length - 1]; };
+        const save = () => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 15) hist.shift(); snap = hist[hist.length - 1]; };
         const undo = () => { if (hist.length > 1) { hist.pop(); const l = hist[hist.length - 1]; cv.width = l.width; cv.height = l.height; ctx.putImageData(l, 0, 0); snap = l; } };
-        const resetAll = () => { if (!orig) return; const s = Math.min(960 / orig.width, 580 / orig.height, 1); cv.width = Math.round(orig.width * s); cv.height = Math.round(orig.height * s); ctx.drawImage(orig, 0, 0, cv.width, cv.height); hist = []; save(); box = null; br.value = ct.value = st.value = 100; };
+        const resetAll = () => { if (!orig) return; const s = Math.min(960 / orig.width, 580 / orig.height, 1); cv.width = Math.round(orig.width * s); cv.height = Math.round(orig.height * s); ctx.drawImage(orig, 0, 0, cv.width, cv.height); hist = []; save(); box = null; br.value = ct.value = st.value = 100; hu.value = 0; };
         
         function readImgFile(file) {
             if (!file || !file.type.startsWith('image/')) return;
@@ -97,58 +111,112 @@
         };
 
         ctx.fillStyle = '#857052'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('ลากรูปภาพมาวางที่นี่ หรือกดปุ่ม "เลือกรูปภาพ" (รองรับ Ctrl+V)', cv.width / 2, cv.height / 2);
+        ctx.fillText('ลากรูปภาพมาวางที่นี่ หรือกดปุ่ม "Open (เปิดรูปภาพ)" (รองรับ Ctrl+V)', cv.width / 2, cv.height / 2);
 
-        const setRatio = (r, btn) => { ratio = r; document.querySelectorAll('.sidebar .t-btn').forEach(b => { if(b.id !== 'wandBtn') b.classList.remove('active'); }); btn.classList.add('active'); };
+        function setTool(t, r, btn) {
+            tool = t; ratio = r;
+            document.querySelectorAll('.sidebar .t-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            cv.style.cursor = t === 'picker' ? 'copy' : (t === 'wand' ? 'cell' : 'crosshair');
+        }
+
+        const rgbToHex = (r, g, b) => '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
 
         cv.onmousedown = e => {
-            if (!orig) return; const p = getPos(e);
-            if (wandMode) { const px = ctx.getImageData(p.x, p.y, 1, 1).data; rmColor(px[0], px[1], px[2]); return; }
-            drag = true; x0 = p.x; y0 = p.y; if (snap) ctx.putImageData(snap, 0, 0);
-        };
-        cv.onmousemove = e => {
-            if (!drag || !snap) return; const p = getPos(e); ctx.putImageData(snap, 0, 0);
-            let w = p.x - x0, h = p.y - y0; if (ratio) h = (Math.abs(w) / ratio) * (h < 0 ? -1 : 1);
-            box = { x: w < 0 ? x0 + w : x0, y: h < 0 ? y0 + h : y0, w: Math.abs(w), h: Math.abs(h) };
-            ctx.strokeStyle = '#d4a656'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.strokeRect(box.x, box.y, box.w, box.h); ctx.setLineDash([]);
-        };
-        cv.onmouseup = () => drag = false;
+            if (!orig) return;
+            const p = getPos(e);
+            if (snap) ctx.putImageData(snap, 0, 0);
 
+            if (tool === 'wand') {
+                const px = ctx.getImageData(p.x, p.y, 1, 1).data;
+                rmColor(px[0], px[1], px[2]);
+                return;
+            }
+            if (tool === 'picker') {
+                const px = ctx.getImageData(p.x, p.y, 1, 1).data;
+                bCol.value = rgbToHex(px[0], px[1], px[2]);
+                alert(`ดูดสีสำเร็จ: ${bCol.value.toUpperCase()}`);
+                return;
+            }
+            drag = true; x0 = p.x; y0 = p.y;
+            if (tool === 'brush' || tool === 'eraser') {
+                ctx.beginPath(); ctx.moveTo(x0, y0);
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = +bSz.value;
+                ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+                ctx.strokeStyle = bCol.value;
+            }
+        };
+
+        cv.onmousemove = e => {
+            if (!drag || !snap) return;
+            const p = getPos(e);
+            if (tool === 'brush' || tool === 'eraser') {
+                ctx.lineTo(p.x, p.y); ctx.stroke();
+            } else if (tool === 'crop') {
+                ctx.putImageData(snap, 0, 0);
+                let w = p.x - x0, h = p.y - y0;
+                if (ratio) h = (Math.abs(w) / ratio) * (h < 0 ? -1 : 1);
+                box = { x: w < 0 ? x0 + w : x0, y: h < 0 ? y0 + h : y0, w: Math.abs(w), h: Math.abs(h) };
+                ctx.strokeStyle = '#d4a656'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+                ctx.strokeRect(box.x, box.y, box.w, box.h); ctx.setLineDash([]);
+            }
+        };
+
+        cv.onmouseup = () => {
+            if (!drag) return;
+            drag = false;
+            ctx.globalCompositeOperation = 'source-over';
+            if (tool === 'brush' || tool === 'eraser') save();
+        };
         function applyCrop(cir) {
-            if (!orig) return alert('เลือกรูปก่อนครับ'); if (snap) ctx.putImageData(snap, 0, 0);
-            const c = cir ? { x: 0, y: 0, w: cv.width, h: cv.height } : box; if (!c || c.w < 5) return alert('ลากกรอบบนภาพก่อนครับ');
-            const tmp = document.createElement('canvas'); tmp.width = c.w; tmp.height = c.h; const tCtx = tmp.getContext('2d');
+            if (!orig) return alert('กรุณาเปิดรูปภาพก่อนครับ');
+            if (snap) ctx.putImageData(snap, 0, 0);
+            const c = cir ? { x: 0, y: 0, w: cv.width, h: cv.height } : box;
+            if (!c || c.w < 5) return alert('กรุณาลากกรอบบนภาพก่อนครับ');
+            const tmp = document.createElement('canvas'); tmp.width = c.w; tmp.height = c.h;
+            const tCtx = tmp.getContext('2d');
             if (cir) { tCtx.beginPath(); tCtx.arc(c.w/2, c.h/2, Math.min(c.w, c.h)/2, 0, Math.PI*2); tCtx.clip(); }
-            tCtx.drawImage(cv, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); cv.width = c.w; cv.height = c.h; ctx.drawImage(tmp, 0, 0); box = null; save();
+            tCtx.drawImage(cv, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+            cv.width = c.w; cv.height = c.h; ctx.drawImage(tmp, 0, 0); box = null; save();
         }
+
         function rotImg(deg) {
             if (!orig) return; if (snap) ctx.putImageData(snap, 0, 0);
-            const tmp = document.createElement('canvas'); tmp.width = cv.height; tmp.height = cv.width; const tCtx = tmp.getContext('2d');
-            tCtx.translate(tmp.width/2, tmp.height/2); tCtx.rotate(deg * Math.PI / 180); tCtx.drawImage(cv, -cv.width/2, -cv.height/2);
-            cv.width = tmp.width; cv.height = tmp.height; ctx.drawImage(tmp, 0, 0); save();
+            const tmp = document.createElement('canvas'); tmp.width = cv.height; tmp.height = cv.width;
+            const tCtx = tmp.getContext('2d'); tCtx.translate(tmp.width/2, tmp.height/2); tCtx.rotate(deg * Math.PI / 180);
+            tCtx.drawImage(cv, -cv.width/2, -cv.height/2); cv.width = tmp.width; cv.height = tmp.height; ctx.drawImage(tmp, 0, 0); save();
         }
+
         function flipImg(h) {
             if (!orig) return; if (snap) ctx.putImageData(snap, 0, 0);
-            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const tCtx = tmp.getContext('2d');
-            tCtx.translate(h ? cv.width : 0, h ? 0 : cv.height); tCtx.scale(h ? -1 : 1, h ? 1 : -1); tCtx.drawImage(cv, 0, 0);
-            ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(tmp, 0, 0); save();
+            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height;
+            const tCtx = tmp.getContext('2d'); tCtx.translate(h ? cv.width : 0, h ? 0 : cv.height); tCtx.scale(h ? -1 : 1, h ? 1 : -1);
+            tCtx.drawImage(cv, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(tmp, 0, 0); save();
         }
+
         function rmColor(tr, tg, tb) {
             if (!orig) return; if (snap) ctx.putImageData(snap, 0, 0);
             const t = +tol.value, id = ctx.getImageData(0, 0, cv.width, cv.height), d = id.data;
             for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i]-tr) < t && Math.abs(d[i+1]-tg) < t && Math.abs(d[i+2]-tb) < t) d[i+3] = 0;
             ctx.putImageData(id, 0, 0); save();
         }
+
         function fillBg(col) {
             if (!orig) return; if (snap) ctx.putImageData(snap, 0, 0);
-            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; const tCtx = tmp.getContext('2d');
-            tCtx.fillStyle = col; tCtx.fillRect(0, 0, tmp.width, tmp.height); tCtx.drawImage(cv, 0, 0); ctx.drawImage(tmp, 0, 0); save();
+            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height;
+            const tCtx = tmp.getContext('2d'); tCtx.fillStyle = col; tCtx.fillRect(0, 0, tmp.width, tmp.height); tCtx.drawImage(cv, 0, 0);
+            ctx.drawImage(tmp, 0, 0); save();
         }
+
         function pvF() {
-            if (!snap) return; const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').putImageData(snap, 0, 0);
-            ctx.clearRect(0, 0, cv.width, cv.height); ctx.filter = `brightness(${br.value}%) contrast(${ct.value}%) saturate(${st.value}%)`; ctx.drawImage(tmp, 0, 0); ctx.filter = 'none';
+            if (!snap) return;
+            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').putImageData(snap, 0, 0);
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            ctx.filter = `brightness(${br.value}%) contrast(${ct.value}%) saturate(${st.value}%) hue-rotate(${hu.value}deg)`;
+            ctx.drawImage(tmp, 0, 0); ctx.filter = 'none';
         }
-        const cmF = () => { if (orig) { save(); br.value = ct.value = st.value = 100; } };
+        const cmF = () => { if (orig) { save(); br.value = ct.value = st.value = 100; hu.value = 0; } };
+
         function pxF(type) {
             if (!orig) return; if (snap) ctx.putImageData(snap, 0, 0);
             const id = ctx.getImageData(0, 0, cv.width, cv.height), d = id.data;
@@ -161,19 +229,29 @@
             }
             ctx.putImageData(id, 0, 0); save();
         }
+
         function blurImg() {
             if (!orig) return; const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').drawImage(cv, 0, 0);
             ctx.clearRect(0, 0, cv.width, cv.height); ctx.filter = 'blur(3px)'; ctx.drawImage(tmp, 0, 0); ctx.filter = 'none'; save();
         }
-        const addBorder = () => { if (!orig) return; ctx.strokeStyle = '#c99846'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, cv.width-14, cv.height-14); save(); };
+
+        function sharpenImg() {
+            if (!orig) return; const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').drawImage(cv, 0, 0);
+            ctx.clearRect(0, 0, cv.width, cv.height); ctx.filter = 'contrast(125%) brightness(102%)'; ctx.drawImage(tmp, 0, 0); ctx.filter = 'none'; save();
+        }
+
+        const addBorder = () => { if (!orig) return; ctx.strokeStyle = bCol.value; ctx.lineWidth = 14; ctx.strokeRect(7, 7, cv.width-14, cv.height-14); save(); };
+
         function scaleImg(f) {
             if (!orig) return; const tmp = document.createElement('canvas'); tmp.width = Math.max(20, Math.round(cv.width*f)); tmp.height = Math.max(20, Math.round(cv.height*f));
             tmp.getContext('2d').drawImage(cv, 0, 0, tmp.width, tmp.height); cv.width = tmp.width; cv.height = tmp.height; ctx.drawImage(tmp, 0, 0); save();
         }
-        const addWm = () => { if (!orig) return; const t = prompt('ข้อความลายน้ำ:', 'GOLD DESIGN STUDIO'); if (t) { ctx.fillStyle = 'rgba(255,252,245,0.9)'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(t, 20, cv.height - 20); save(); } };
-        function dlImg() { if (!orig) return alert('เลือกรูปก่อนครับ'); if (snap) ctx.putImageData(snap, 0, 0); const f = fmt.value, a = document.createElement('a'); a.download = `gold-studio.${f}`; a.href = cv.toDataURL(`image/${f}`, 0.92); a.click(); }
+
+        const addWm = () => { if (!orig) return; const t = prompt('พิมพ์ข้อความ (Text Tool):', 'GOLD DESIGN STUDIO'); if (t) { ctx.fillStyle = bCol.value; ctx.font = 'bold 24px sans-serif'; ctx.fillText(t, 24, cv.height - 24); save(); } };
+
+        function dlImg() { if (!orig) return alert('กรุณาเปิดรูปภาพก่อนครับ'); if (snap) ctx.putImageData(snap, 0, 0); const f = fmt.value, a = document.createElement('a'); a.download = `gold-photopea.${f}`; a.href = cv.toDataURL(`image/${f}`, 0.92); a.click(); }
     </script>
     <script src="icons.js"></script>
-    <script src="sidebar.js?v=3"></script>
+    <script src="sidebar.js?v=4"></script>
 </body>
 </html>
