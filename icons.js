@@ -17,5 +17,14 @@ function renderGoldIcons() {
             el.style.verticalAlign = 'middle';
         }
     });
+
+    // ลบตัวเลขนำหน้าปุ่มเครื่องมือ (เช่น "1. กล่องอาคาร" -> "กล่องอาคาร") ทุกหน้าอัตโนมัติ
+    document.querySelectorAll('.t-btn, .btn-gold, .slider-box').forEach(el => {
+        el.childNodes.forEach(node => {
+            if (node.nodeType === 3) {
+                node.nodeValue = node.nodeValue.replace(/^\s*\d+\.\s*/, '');
+            }
+        });
+    });
 }
 renderGoldIcons();
