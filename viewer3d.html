@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบจำลอง 3D 30 ฟีเจอร์ | GOLD STUDIO</title>
+    <title>ระบบจำลอง 3D Pro | GOLD STUDIO</title>
     <link rel="stylesheet" href="gold.css">
+    <style>
+        .v3d-hint { position: absolute; bottom: 20px; left: 22px; background: rgba(255,252,245,0.92); border: 1px solid #e6d5b8; border-radius: 8px; padding: 5px 12px; font-size: 0.74rem; font-weight: 600; color: #736044; pointer-events: none; z-index: 10; }
+        .workspace { position: relative; }
+    </style>
 </head>
 <body>
     <header>
@@ -13,64 +17,66 @@
     </header>
     <div class="layout">
         <div class="sidebar">
-            <div class="g-title">1. สร้างรูปทรงอาคาร & เรขาคณิต</div>
+            <div class="g-title">สร้างรูปทรงอาคาร & เรขาคณิต</div>
             <div class="b-grid">
-                <button class="t-btn" onclick="buildShape('box')">1. กล่องอาคาร</button>
-                <button class="t-btn active" onclick="buildShape('gable')">2. บ้านทรงจั่ว</button>
-                <button class="t-btn" onclick="buildShape('hip')">3. หลังคาปั้นหยา</button>
-                <button class="t-btn" onclick="buildShape('cyl')">4. เสากลม 3D</button>
-                <button class="t-btn" onclick="buildShape('pyr')">5. พีระมิด</button>
-                <button class="t-btn" onclick="buildShape('hex')">6. อาคาร 6 เหลี่ยม</button>
+                <button class="t-btn" onclick="buildShape('box')">กล่องอาคาร [1]</button>
+                <button class="t-btn active" onclick="buildShape('gable')">บ้านทรงจั่ว [2]</button>
+                <button class="t-btn" onclick="buildShape('hip')">หลังคาปั้นหยา [3]</button>
+                <button class="t-btn" onclick="buildShape('cyl')">เสากลม 3D [4]</button>
+                <button class="t-btn" onclick="buildShape('pyr')">พีระมิด [5]</button>
+                <button class="t-btn" onclick="buildShape('hex')">อาคาร 6 เหลี่ยม [6]</button>
             </div>
-            <div class="g-title">2. ปรับสัดส่วนแกน X / Y / Z</div>
+            <div class="g-title">ปรับสัดส่วนแกน X / Y / Z</div>
             <div class="b-grid">
-                <button class="t-btn" onclick="scaleAxis(1.2, 1, 1)">7. กว้าง X (+)</button>
-                <button class="t-btn" onclick="scaleAxis(0.8, 1, 1)">8. กว้าง X (-)</button>
-                <button class="t-btn" onclick="scaleAxis(1, 1.2, 1)">9. สูง Y (+)</button>
-                <button class="t-btn" onclick="scaleAxis(1, 0.8, 1)">10. สูง Y (-)</button>
-                <button class="t-btn" onclick="scaleAxis(1, 1, 1.2)">11. ลึก Z (+)</button>
-                <button class="t-btn" onclick="scaleAxis(1, 1, 0.8)">12. ลึก Z (-)</button>
+                <button class="t-btn" onclick="scaleAxis(1.2, 1, 1)">กว้าง X (+)</button>
+                <button class="t-btn" onclick="scaleAxis(0.8, 1, 1)">กว้าง X (-)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1.2, 1)">สูง Y (+)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 0.8, 1)">สูง Y (-)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1, 1.2)">ลึก Z (+)</button>
+                <button class="t-btn" onclick="scaleAxis(1, 1, 0.8)">ลึก Z (-)</button>
             </div>
-            <div class="g-title">3. มุมกล้องมาตรฐาน (Camera)</div>
+            <div class="g-title">มุมกล้องมาตรฐาน (Camera)</div>
             <div class="b-grid">
-                <button class="t-btn" onclick="setCam(0.45, 0.65)">13. มุมมอง 3D</button>
-                <button class="t-btn" onclick="setCam(1.57, 0)">14. ด้านบน (Top)</button>
-                <button class="t-btn" onclick="setCam(0, 0)">15. ด้านหน้า (Front)</button>
-                <button class="t-btn" onclick="setCam(0, 1.57)">16. ด้านข้าง (Side)</button>
-                <button class="t-btn" onclick="zoom = Math.min(450, zoom + 25)">17. ซูมเข้า (+)</button>
-                <button class="t-btn" onclick="zoom = Math.max(40, zoom - 25)">18. ซูมออก (-)</button>
+                <button class="t-btn" onclick="setCam(0.45, 0.65)">มุมมอง 3D [Z]</button>
+                <button class="t-btn" onclick="setCam(1.57, 0)">ด้านบน Top [T]</button>
+                <button class="t-btn" onclick="setCam(0, 0)">ด้านหน้า Front [F]</button>
+                <button class="t-btn" onclick="setCam(0, 1.57)">ด้านข้าง Side [S]</button>
+                <button class="t-btn" onclick="zoom = Math.min(450, zoom + 25)">ซูมเข้า (+)</button>
+                <button class="t-btn" onclick="zoom = Math.max(40, zoom - 25)">ซูมออก (-)</button>
             </div>
-            <div class="g-title">4. การหมุน & ระบบช่วยแสดงผล</div>
+            <div class="g-title">การหมุน & ระบบช่วยแสดงผล</div>
             <div class="b-grid">
-                <button class="t-btn" id="spinBtn" onclick="autoSpin=!autoSpin; this.classList.toggle('active')">19. หมุนอัตโนมัติ</button>
-                <button class="t-btn" onclick="spinSpd = spinSpd === 0.015 ? 0.04 : 0.015">20. เร่งความเร็ว</button>
-                <button class="t-btn active" onclick="showAxes=!showAxes; this.classList.toggle('active')">21. แกน X-Y-Z</button>
-                <button class="t-btn active" onclick="showGrid=!showGrid; this.classList.toggle('active')">22. ตารางพื้น 3D</button>
+                <button class="t-btn" id="spinBtn" onclick="autoSpin=!autoSpin; this.classList.toggle('active')">หมุนอัตโนมัติ [R]</button>
+                <button class="t-btn" onclick="spinSpd = spinSpd === 0.015 ? 0.04 : 0.015">เร่งความเร็ว</button>
+                <button class="t-btn active" onclick="showAxes=!showAxes; this.classList.toggle('active')">แกน X-Y-Z</button>
+                <button class="t-btn active" onclick="showGrid=!showGrid; this.classList.toggle('active')">ตารางพื้น 3D</button>
             </div>
-            <div class="g-title">5. วัสดุสี & โหมดเส้นโครงร่าง</div>
+            <div class="g-title">วัสดุสี & โหมดเส้นโครงร่าง</div>
             <div class="b-grid">
-                <button class="t-btn" onclick="setTheme('#f4ebd9', '#9c6d24')">23. โทนทองไข่</button>
-                <button class="t-btn" onclick="setTheme('#16324f', '#ffffff')">24. โทน Blueprint</button>
-                <button class="t-btn" onclick="setTheme('#ffffff', '#222222')">25. โทนโมเดลขาว</button>
-                <button class="t-btn active" onclick="showDots=!showDots; this.classList.toggle('active')">26. จุดยอด</button>
+                <button class="t-btn" onclick="setTheme('#f4ebd9', '#9c6d24')">โทนทองไข่</button>
+                <button class="t-btn" onclick="setTheme('#16324f', '#ffffff')">โทน Blueprint</button>
+                <button class="t-btn" onclick="setTheme('#ffffff', '#222222')">โทนโมเดลขาว</button>
+                <button class="t-btn active" onclick="showDots=!showDots; this.classList.toggle('active')">จุดยอด</button>
             </div>
         </div>
         <div class="workspace">
             <div class="top-bar">
-                <button class="btn-gold" onclick="objIn.click()">27. นำเข้าไฟล์ .OBJ</button>
+                <button class="btn-gold" onclick="objIn.click()">นำเข้าไฟล์ .OBJ</button>
                 <input type="file" id="objIn" accept=".obj" style="display:none" onchange="loadOBJ(this)">
-                <button class="t-btn" onclick="measureModel()">28. วัดขนาด & ปริมาตร</button>
-                <button class="t-btn" onclick="exportOBJ()">29. ส่งออกไฟล์ .OBJ</button>
-                <button class="btn-gold" onclick="saveSnap()">30. บันทึกภาพ (.PNG)</button>
+                <button class="t-btn" onclick="measureModel()">วัดขนาด & ปริมาตร [M]</button>
+                <button class="t-btn" onclick="exportOBJ()">ส่งออกไฟล์ .OBJ</button>
+                <button class="btn-gold" onclick="saveSnap()">บันทึกภาพ (.PNG)</button>
             </div>
             <div id="dimInfo" style="background:#f4ebd9;border:1px solid #e6d5b8;padding:6px 14px;border-radius:6px;font-size:0.82rem;margin-bottom:8px;font-weight:600;width:100%;flex-shrink:0;">ขนาดโมเดล: กว้าง 4.00 ม. × สูง 5.40 ม. × ลึก 4.00 ม.</div>
             <canvas id="cv" width="1280" height="720" style="border:2px solid #d4a656;border-radius:8px;cursor:grab;"></canvas>
+            <div class="v3d-hint">เมาส์: คลิกซ้ายหมุน 360° | คลิกขวา/Spacebar เลื่อนตำแหน่ง | ลูกกลิ้งซูม | ดับเบิลคลิกรีเซ็ตมุมมอง</div>
         </div>
     </div>
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
         const ws = document.querySelector('.workspace');
-        let verts = [], edges = [], rotX = 0.45, rotY = 0.65, zoom = 165, drag = false, lx = 0, ly = 0;
+        let verts = [], edges = [], rotX = 0.45, rotY = 0.65, zoom = 165, panX = 0, panY = 0;
+        let dragMode = null, spaceDown = false, lx = 0, ly = 0;
         let autoSpin = false, spinSpd = 0.015, showAxes = true, showGrid = true, showDots = true;
         let bgCol = '#f4ebd9', lineCol = '#9c6d24';
 
@@ -103,7 +109,7 @@
         buildShape('gable');
 
         function scaleAxis(sx, sy, sz) { verts = verts.map(([x, y, z]) => [x * sx, y * sy, z * sz]); updateInfo(); }
-        function setCam(rx, ry) { autoSpin = false; spinBtn.classList.remove('active'); rotX = rx; rotY = ry; }
+        function setCam(rx, ry) { autoSpin = false; spinBtn.classList.remove('active'); rotX = rx; rotY = ry; panX = 0; panY = 0; }
         function setTheme(bg, ln) { bgCol = bg; lineCol = ln; }
 
         function updateInfo() {
@@ -154,19 +160,30 @@
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain' }));
             a.download = 'gold-studio-model.obj'; a.click();
         }
-
         function saveSnap() { const a = document.createElement('a'); a.download = 'gold-3d-view.png'; a.href = cv.toDataURL('image/png'); a.click(); }
-
-        cv.onmousedown = e => { drag = true; const p = getPos(e); lx = p.x; ly = p.y; };
-        cv.onmousemove = e => { if (drag) { const p = getPos(e); rotY += (p.x - lx) * 0.01; rotX += (p.y - ly) * 0.01; lx = p.x; ly = p.y; } };
-        cv.onmouseup = () => drag = false;
-        cv.onwheel = e => { e.preventDefault(); zoom = Math.max(40, Math.min(450, zoom - e.deltaY * 0.12)); };
+        // ระบบควบคุมเมาส์ 3D (Orbit หมุน, Pan เลื่อนตำแหน่ง, Wheel ซูม, Double-Click รีเซ็ต)
+        cv.oncontextmenu = e => e.preventDefault();
+        cv.ondblclick = () => { setCam(0.45, 0.65); zoom = 165; };
+        cv.onmousedown = e => {
+            const p = getPos(e); lx = p.x; ly = p.y;
+            if (e.button === 2 || e.button === 1 || spaceDown) { dragMode = 'pan'; cv.style.cursor = 'move'; }
+            else if (e.button === 0) { dragMode = 'orbit'; cv.style.cursor = 'grabbing'; }
+        };
+        cv.onmousemove = e => {
+            if (!dragMode) return;
+            const p = getPos(e);
+            if (dragMode === 'orbit') { rotY += (p.x - lx) * 0.01; rotX += (p.y - ly) * 0.01; }
+            else if (dragMode === 'pan') { panX += p.x - lx; panY += p.y - ly; }
+            lx = p.x; ly = p.y;
+        };
+        window.onmouseup = () => { dragMode = null; cv.style.cursor = spaceDown ? 'move' : 'grab'; };
+        cv.onwheel = e => { e.preventDefault(); zoom = Math.max(40, Math.min(450, zoom - e.deltaY * 0.14)); };
 
         function project([x, y, z]) {
             let x1 = x * Math.cos(rotY) - z * Math.sin(rotY), z1 = z * Math.cos(rotY) + x * Math.sin(rotY);
             let y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX), z2 = z1 * Math.cos(rotX) + y * Math.sin(rotX);
             const s = zoom / (4 + z2);
-            return [cv.width / 2 + x1 * s * 2, cv.height / 2 - y2 * s * 2];
+            return [cv.width / 2 + panX + x1 * s * 2, cv.height / 2 + panY - y2 * s * 2];
         }
 
         function renderLoop() {
@@ -181,7 +198,6 @@
                     ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.moveTo(...p3); ctx.lineTo(...p4); ctx.stroke();
                 }
             }
-
             if (showAxes) {
                 const o = project([0, 0, 0]), ax = project([2.2, 0, 0]), ay = project([0, 2.2, 0]), az = project([0, 0, 2.2]);
                 [[ax, '#e63946', 'X'], [ay, '#2a9d8f', 'Y'], [az, '#3a86ff', 'Z']].forEach(([pt, col, lbl]) => {
@@ -189,11 +205,9 @@
                     ctx.fillStyle = col; ctx.font = 'bold 16px sans-serif'; ctx.fillText(lbl, pt[0] + 6, pt[1]);
                 });
             }
-
             const pts = verts.map(project);
             ctx.strokeStyle = lineCol; ctx.lineWidth = 2.8;
             edges.forEach(([a, b]) => { if (pts[a] && pts[b]) { ctx.beginPath(); ctx.moveTo(...pts[a]); ctx.lineTo(...pts[b]); ctx.stroke(); } });
-
             if (showDots) {
                 ctx.fillStyle = '#d97706';
                 pts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill(); });
@@ -201,8 +215,28 @@
             requestAnimationFrame(renderLoop);
         }
         renderLoop();
+
+        // คีย์ลัดสำหรับหน้า 3D
+        const shapeKeys = { '1': 'box', '2': 'gable', '3': 'hip', '4': 'cyl', '5': 'pyr', '6': 'hex' };
+        window.addEventListener('keydown', e => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (e.code === 'Space') { e.preventDefault(); spaceDown = true; cv.style.cursor = 'move'; return; }
+            const k = e.key.toLowerCase();
+            if (shapeKeys[k]) { buildShape(shapeKeys[k]); return; }
+            if (k === 'r') { autoSpin = !autoSpin; spinBtn.classList.toggle('active', autoSpin); }
+            else if (k === 'z') { setCam(0.45, 0.65); zoom = 165; }
+            else if (k === 't') setCam(1.57, 0);
+            else if (k === 'f') setCam(0, 0);
+            else if (k === 's') setCam(0, 1.57);
+            else if (k === 'm') measureModel();
+            else if (e.key === 'ArrowLeft') rotY -= 0.08;
+            else if (e.key === 'ArrowRight') rotY += 0.08;
+            else if (e.key === 'ArrowUp') rotX -= 0.08;
+            else if (e.key === 'ArrowDown') rotX += 0.08;
+        });
+        window.addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; cv.style.cursor = 'grab'; } });
     </script>
-    <script src="icons.js"></script>
-    <script src="sidebar.js?v=3"></script>
+    <script src="icons.js?v=5"></script>
+    <script src="sidebar.js?v=5"></script>
 </body>
 </html>
