@@ -10,15 +10,12 @@
             transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
         }
         .sb-toggle:hover { transform: scale(1.08); }
-
         .sb-backdrop {
             position: fixed; inset: 0; background: rgba(61, 50, 34, 0.25);
-            backdrop-filter: blur(3px); z-index: 999;
-            opacity: 0; visibility: hidden;
+            backdrop-filter: blur(3px); z-index: 999; opacity: 0; visibility: hidden;
             transition: opacity 0.6s ease, visibility 0.6s ease;
         }
         .sb-backdrop.open { opacity: 1; visibility: visible; }
-
         .sb-drawer {
             position: fixed; top: 0; left: 0; width: 320px; height: 100vh;
             background: linear-gradient(180deg, #fffcf5 0%, #f4ebd9 100%);
@@ -32,11 +29,9 @@
             transform: translateX(0);
             box-shadow: 25px 0 60px rgba(92, 70, 40, 0.28), 8px 0 25px rgba(212, 166, 86, 0.22);
         }
-
         .sb-header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e6d5b8; padding-bottom: 8px; margin-bottom: 12px; }
         .sb-title { font-size: 0.9rem; font-weight: 700; color: #8f6420; }
         .sb-status { font-size: 0.75rem; color: #b58333; font-weight: 600; }
-
         .sb-note-wrap { flex: 1; display: flex; flex-direction: column; margin-bottom: 15px; }
         .sb-note {
             width: 100%; flex: 1; resize: none; padding: 14px;
@@ -45,17 +40,13 @@
             background-size: 100% 28px;
             line-height: 28px; font-size: 0.95rem; color: #3d3222;
             border: 1.5px solid #d4a656; border-radius: 10px; outline: none;
-            box-shadow: inset 0 2px 6px rgba(138, 108, 62, 0.06);
         }
-        .sb-note:focus { border-color: #b58333; box-shadow: 0 0 0 3px rgba(212, 166, 86, 0.2); }
-
         .sb-actions { display: flex; gap: 8px; margin-bottom: 12px; }
         .sb-btn {
             flex: 1; padding: 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
             cursor: pointer; border: 1px solid #d4a656; background: #f4ebd9; color: #5c4628; transition: 0.2s;
         }
         .sb-btn:hover { background: #b58333; color: #fff; }
-
         .sb-footer { font-size: 0.78rem; color: #857052; text-align: center; border-top: 1px solid #e6d5b8; padding-top: 12px; }
     `;
     document.head.appendChild(style);
@@ -63,7 +54,6 @@
     const btn = document.createElement('button');
     btn.className = 'sb-toggle';
     btn.innerHTML = '📝';
-    btn.title = 'เปิด/ปิดกระดานจดรายละเอียด';
 
     const backdrop = document.createElement('div');
     backdrop.className = 'sb-backdrop';
@@ -93,11 +83,8 @@
 
     const textarea = document.getElementById('sbTextarea');
     const status = document.getElementById('sbStatus');
-
-    // โหลดข้อความที่เคยพิมพ์ไว้
     textarea.value = localStorage.getItem('gold_studio_notes') || '';
 
-    // บันทึกอัตโนมัติทุกครั้งที่พิมพ์
     textarea.oninput = () => {
         localStorage.setItem('gold_studio_notes', textarea.value);
         status.innerText = 'กำลังบันทึก...';
