@@ -18,8 +18,8 @@ function renderGoldIcons() {
         }
     });
 
-    // ลบตัวเลขนำหน้าปุ่มเครื่องมือ และการ์ดหน้าหลักอัตโนมัติ
-    document.querySelectorAll('.t-btn, .btn-gold, .slider-box, .card h3').forEach(el => {
+    // ลบตัวเลขนำหน้าปุ่มเครื่องมือ การ์ดหน้าหลัก และหัวข้อหมวดย่อยทั้งหมดอัตโนมัติ
+    document.querySelectorAll('.t-btn, .btn-gold, .slider-box, .card h3, .g-title').forEach(el => {
         el.childNodes.forEach(node => {
             if (node.nodeType === 3) {
                 node.nodeValue = node.nodeValue.replace(/^\s*\d+\.\s*/, '');
