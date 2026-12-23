@@ -1,83 +1,36 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบตัดภาพ & แต่งรูป | GOLD STUDIO</title>
-    <link rel="stylesheet" href="gold.css">
-</head>
-<body>
-    <header>
-        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (Image Pro)</a>
-        <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
-    </header>
-    <div class="layout">
-        <div class="sidebar">
-            <div class="g-title">1. ครอป & สัดส่วนภาพ</div>
-            <div class="b-grid">
-                <button class="t-btn active" onclick="setRatio(0, this)">1. อิสระ</button>
-                <button class="t-btn" onclick="setRatio(1, this)">2. 1:1</button>
-                <button class="t-btn" onclick="setRatio(4/3, this)">3. 4:3</button>
-                <button class="t-btn" onclick="setRatio(16/9, this)">4. 16:9</button>
-                <button class="t-btn" onclick="setRatio(3/4, this)">5. 3:4</button>
-                <button class="t-btn" onclick="applyCrop(true)">6. ตัดวงกลม</button>
-            </div>
-            <button class="btn-gold" style="width:100%; margin-top:5px;" onclick="applyCrop(false)">✂️ ยืนยันตัดตามกรอบ</button>
-            <div class="g-title">2. หมุน & พลิกภาพ</div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="rotImg(-90)">7. ↺ หมุนซ้าย</button>
-                <button class="t-btn" onclick="rotImg(90)">8. ↻ หมุนขวา</button>
-                <button class="t-btn" onclick="flipImg(true)">9. ⇄ พลิกนอน</button>
-                <button class="t-btn" onclick="flipImg(false)">10. ⇅ พลิกตั้ง</button>
-            </div>
-            <div class="g-title">3. ลบพื้นหลัง & สีโปร่งใส</div>
-            <div class="slider-box">11. ความละเอียดลบสี: <span id="tolVal">35</span><input type="range" id="tol" min="5" max="120" value="35" oninput="tolVal.innerText=this.value"></div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="rmColor(255,255,255)">12. ลบพื้นขาว</button>
-                <button class="t-btn" id="wandBtn" onclick="wandMode=!wandMode; this.classList.toggle('active')">13. จิ้มดูดสีลบ</button>
-                <button class="t-btn" onclick="fillBg('#ffffff')">14. เติมพื้นขาว</button>
-                <button class="t-btn" onclick="fillBg('#fbf7ed')">15. เติมทองไข่</button>
-            </div>
-            <div class="g-title">4. ปรับแสง & ฟิลเตอร์สี</div>
-            <div class="slider-box">16. สว่าง: <input type="range" id="br" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
-            <div class="slider-box">17. คมชัด: <input type="range" id="ct" min="50" max="150" value="100" oninput="pvF()" onchange="cmF()"></div>
-            <div class="slider-box">18. อิ่มสี: <input type="range" id="st" min="0" max="200" value="100" oninput="pvF()" onchange="cmF()"></div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="pxF('gray')">19. ขาวดำ</button>
-                <button class="t-btn" onclick="pxF('sepia')">20. ซีเปีย</button>
-                <button class="t-btn" onclick="pxF('invert')">21. กลับสี</button>
-                <button class="t-btn" onclick="pxF('sketch')">22. ลายเส้น</button>
-            </div>
-            <div class="g-title">5. เอฟเฟกต์ ขนาด & ลายน้ำ</div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="blurImg()">23. เบลอภาพ</button>
-                <button class="t-btn" onclick="addBorder()">24. กรอบทอง</button>
-                <button class="t-btn" onclick="scaleImg(0.5)">25. ย่อ 50%</button>
-                <button class="t-btn" onclick="scaleImg(1.5)">26. ขยาย 150%</button>
-                <button class="t-btn" style="grid-column:span 2;" onclick="addWm()">27. ใส่ข้อความ / ลายน้ำ</button>
-            </div>
-        </div>
-        <div class="workspace">
-            <div class="top-bar">
-                <button class="btn-gold" onclick="fIn.click()">📁 เลือกรูปภาพ</button>
-                <input type="file" id="fIn" accept="image/*" style="display:none" onchange="loadF(this)">
-                <button class="t-btn" onclick="undo()">28. ↩ ย้อนกลับ</button>
-                <button class="t-btn" onclick="resetAll()">29. ↺ รีเซ็ต</button>
-                <select id="fmt" class="t-btn"><option value="png">.PNG</option><option value="jpeg">.JPG</option><option value="webp">.WEBP</option></select>
-                <button class="btn-gold" onclick="dlImg()">30. 💾 ดาวน์โหลด</button>
-            </div>
-            <div class="canvas-wrap"><canvas id="cv" width="720" height="440"></canvas></div>
-        </div>
-    </div>
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+        const ws = document.querySelector('.workspace');
         let orig = null, hist = [], snap = null, box = null, drag = false, wandMode = false, ratio = 0, x0 = 0, y0 = 0;
 
         const getPos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
         const save = () => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 10) hist.shift(); snap = hist[hist.length - 1]; };
         const undo = () => { if (hist.length > 1) { hist.pop(); const l = hist[hist.length - 1]; cv.width = l.width; cv.height = l.height; ctx.putImageData(l, 0, 0); snap = l; } };
         const resetAll = () => { if (!orig) return; const s = Math.min(720 / orig.width, 440 / orig.height, 1); cv.width = Math.round(orig.width * s); cv.height = Math.round(orig.height * s); ctx.drawImage(orig, 0, 0, cv.width, cv.height); hist = []; save(); box = null; br.value = ct.value = st.value = 100; };
-        const loadF = inp => { if (!inp.files[0]) return; const r = new FileReader(); r.onload = e => { orig = new Image(); orig.onload = resetAll; orig.src = e.target.result; }; r.readAsDataURL(inp.files[0]); };
+        
+        function readImgFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const r = new FileReader();
+            r.onload = e => { orig = new Image(); orig.onload = resetAll; orig.src = e.target.result; };
+            r.readAsDataURL(file);
+        }
+        const loadF = inp => readImgFile(inp.files[0]);
+
+        // ระบบ Drag & Drop ลากไฟล์มาวางบนพื้นที่ทำงาน
+        ws.ondragover = e => { e.preventDefault(); ws.style.outline = '3px dashed #b58333'; };
+        ws.ondragleave = () => { ws.style.outline = 'none'; };
+        ws.ondrop = e => { e.preventDefault(); ws.style.outline = 'none'; if (e.dataTransfer.files[0]) readImgFile(e.dataTransfer.files[0]); };
+
+        // ระบบ Ctrl+V วางรูปจากคลิปบอร์ดทันที
+        window.onpaste = e => {
+            const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
+            if (item) readImgFile(item.getAsFile());
+        };
+
+        // ข้อความแนะนำบนกระดานตอนยังไม่เลือกรูป
+        ctx.fillStyle = '#857052'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('📁 ลากรูปภาพมาวางที่นี่ หรือกดปุ่ม "เลือกรูปภาพ" (รองรับ Ctrl+V)', cv.width / 2, cv.height / 2);
+
         const setRatio = (r, btn) => { ratio = r; document.querySelectorAll('.sidebar .t-btn').forEach(b => { if(b.id !== 'wandBtn') b.classList.remove('active'); }); btn.classList.add('active'); };
 
         cv.onmousedown = e => {
