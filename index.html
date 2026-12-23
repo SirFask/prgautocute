@@ -22,9 +22,8 @@
             background-size: 32px 32px; clip-path: polygon(0 0, 100% 0, 0 100%);
         }
         .bg-right-bottom { position: absolute; inset: 0; background: linear-gradient(135deg, #f7eedc 0%, #efe1c4 100%); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-        .bg-diagonal-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .bg-diagonal-line { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.25s ease-out; }
 
-        /* แอนิเมชันลอยนุ่มนวลสำหรับภาพพื้นหลัง */
         .float-tools { animation: floatTools 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
         .float-house { animation: floatHouse 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
         .spin-compass { animation: spinCompass 18s linear infinite; transform-box: fill-box; transform-origin: center; }
@@ -37,10 +36,7 @@
             0%, 100% { transform: translate(960px, 410px) scale(1.25) translateY(0px); }
             50% { transform: translate(960px, 410px) scale(1.27) translateY(-18px); }
         }
-        @keyframes spinCompass {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        @keyframes spinCompass { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         .hero, .tools-area { position: relative; z-index: 2; }
         .hero { text-align: center; max-width: 720px; }
@@ -96,7 +92,7 @@
     </header>
 
     <main class="main-wrap" id="mainWrap">
-        <div class="bg-split" id="bgParallax">
+        <div class="bg-split">
             <div class="bg-left-top"></div>
             <div class="bg-right-bottom"></div>
             <svg class="bg-diagonal-line" viewBox="0 0 1440 800" preserveAspectRatio="none">
@@ -140,8 +136,8 @@
                     <div class="card-inner">
                         <div>
                             <div class="icon-box"><span data-icon="crop"></span></div>
-                            <h3>1. ระบบตัดภาพ & แต่งรูป</h3>
-                            <p>เครื่องมือจัดการรูปภาพ ครอปสัดส่วน ลบพื้นหลัง และปรับแต่งโทนสีครบวงจร</p>
+                            <h3>ระบบตัดภาพ & แต่งรูป</h3>
+                            <p>เครื่องมือจัดการรูปภาพ ครอปสัดส่วน ลบพื้นหลัง และปรับแต่งโทนสีสไตล์ Photopea</p>
                         </div>
                         <a href="crop.html" class="btn-outline">เข้าสู่หมวดตัดภาพ →</a>
                     </div>
@@ -150,7 +146,7 @@
                     <div class="card-inner">
                         <div>
                             <div class="icon-box"><span data-icon="blueprint"></span></div>
-                            <h3>2. ระบบเขียนแบบ Blueprint</h3>
+                            <h3>ระบบเขียนแบบ Blueprint</h3>
                             <p>กระดานร่างผังพื้นสถาปัตย์ วางสัญลักษณ์ประตู หน้าต่าง เฟอร์นิเจอร์ และบอกระยะ</p>
                         </div>
                         <a href="blueprint.html" class="btn-outline">เข้าสู่หมวดเขียนแบบ →</a>
@@ -160,7 +156,7 @@
                     <div class="card-inner">
                         <div>
                             <div class="icon-box"><span data-icon="cube3d"></span></div>
-                            <h3>3. ระบบจำลองโมเดล 3D</h3>
+                            <h3>ระบบจำลองโมเดล 3D</h3>
                             <p>สร้างรูปทรงอาคาร 3 มิติ ปรับมุมกล้อง วัดขนาด และนำเข้า/ส่งออกไฟล์โมเดล</p>
                         </div>
                         <a href="viewer3d.html" class="btn-outline">เข้าสู่หมวด 3D →</a>
@@ -170,8 +166,8 @@
                     <div class="card-inner">
                         <div>
                             <div class="icon-box"><span data-icon="boq"></span></div>
-                            <h3>4. คำนวณพื้นที่ & วัสดุ BOQ</h3>
-                            <p>คำนวณตารางเมตร ปริมาณกระเบื้อง สีทาผนัง ฝ้าเพดาน และสรุปงบประมาณ</p>
+                            <h3>คำนวณพื้นที่ & วัสดุ BOQ</h3>
+                            <p>คำนวณตารางเมตร ปริมาณกระเบื้อง สีทาผนัง ฝ้าเพดาน หลังคา และสรุปงบประมาณ</p>
                         </div>
                         <a href="boq.html" class="btn-outline">เข้าสู่หมวดคำนวณ →</a>
                     </div>
@@ -192,7 +188,6 @@
             btn.innerText = isShown ? 'ซ่อนหมวดหมู่เครื่องมือ ▲' : 'เลือกหมวดหมู่เครื่องมือ';
         }
 
-        // เอฟเฟกต์ขยับพื้นหลังตามเมาส์เบาๆ (Mouse Parallax)
         const mainWrap = document.getElementById('mainWrap');
         const bgSvg = document.querySelector('.bg-diagonal-line');
         mainWrap.onmousemove = e => {
@@ -201,7 +196,7 @@
             bgSvg.style.transform = `translate(${x}px, ${y}px) scale(1.03)`;
         };
     </script>
-    <script src="icons.js"></script>
-    <script src="sidebar.js?v=4"></script>
+    <script src="icons.js?v=5"></script>
+    <script src="sidebar.js?v=5"></script>
 </body>
 </html>
