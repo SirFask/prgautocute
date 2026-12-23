@@ -1,0 +1,65 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+body { background: #fbf7ed; color: #3d3222; min-height: 100vh; }
+
+/* แถบเมนูด้านบน */
+header { background: #f4ebd9; padding: 14px 6%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e6d5b8; position: sticky; top: 0; z-index: 50; }
+.logo { font-size: 1.3rem; font-weight: 700; color: #5c4628; text-decoration: none; }
+.logo span { color: #b8893b; }
+.back-btn { text-decoration: none; color: #7a5821; background: #ebd9b4; padding: 7px 15px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+.back-btn:hover { background: #e0c692; }
+
+/* โครงสร้างหลัก 2 คอลัมน์ */
+.layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; max-width: 1280px; margin: 22px auto; padding: 0 20px; align-items: start; }
+
+/* เอฟเฟกต์แสงขาว-ทองวิ่งวนรอบกรอบ (.sidebar และ .workspace) */
+.sidebar, .workspace {
+    position: relative;
+    border-radius: 14px;
+    border: 3px solid transparent;
+    background: 
+        linear-gradient(#fffcf5, #fffcf5) padding-box,
+        conic-gradient(from var(--angle, 0deg), #e6d5b8 0%, #e6d5b8 60%, #d4a656 75%, #ffffff 90%, #d4a656 100%) border-box;
+    box-shadow: 0 6px 20px rgba(138, 108, 62, 0.08);
+    animation: rotateGlow 4s linear infinite;
+}
+
+.workspace { animation-delay: -2s; }
+
+@property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes rotateGlow {
+    to { --angle: 360deg; }
+}
+
+/* แถบเครื่องมือด้านซ้าย */
+.sidebar { padding: 16px; max-height: 83vh; overflow-y: auto; }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: #d4a656; border-radius: 4px; }
+.g-title { font-size: 0.82rem; font-weight: 700; color: #8f6420; margin: 12px 0 6px; border-bottom: 1px solid #ebd9b4; padding-bottom: 3px; }
+.g-title:first-child { margin-top: 0; }
+.b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* ปุ่มเครื่องมือและแถบเลื่อน */
+.t-btn { background: #f4ebd9; color: #4a371c; border: 1px solid #d4a656; padding: 7px 6px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.15s; user-select: none; }
+.t-btn:hover, .t-btn.active { background: #b58333; color: #fff; border-color: #9c6d24; }
+.slider-box { margin: 6px 0; font-size: 0.78rem; color: #5c4628; font-weight: 600; }
+.slider-box input { width: 100%; accent-color: #b58333; margin-top: 2px; cursor: pointer; }
+
+/* พื้นที่ทำงานด้านขวา */
+.workspace { padding: 20px; text-align: center; }
+.top-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+.btn-gold { background: linear-gradient(135deg, #d4a656, #b58333); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(181,131,51,0.2); transition: 0.2s; }
+.btn-gold:hover { opacity: 0.92; }
+
+/* กรอบกระดาน Canvas */
+.canvas-wrap { background: repeating-conic-gradient(#e5e5e5 0% 25%, transparent 0% 50%) 50% / 16px 16px; border: 2px solid #d4a656; border-radius: 8px; display: inline-block; max-width: 100%; overflow: hidden; }
+canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; touch-action: none; user-select: none; }
+
+@media (max-width: 850px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; }
+}
