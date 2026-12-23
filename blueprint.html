@@ -1,74 +1,6 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบเขียนแบบ Blueprint | GOLD STUDIO</title>
-    <link rel="stylesheet" href="gold.css">
-</head>
-<body>
-    <header>
-        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (CAD Pro)</a>
-        <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
-    </header>
-    <div class="layout">
-        <div class="sidebar">
-            <div class="g-title">1. เส้นและโครงสร้างหลัก</div>
-            <div class="b-grid">
-                <button class="t-btn active" onclick="setMode('line', this)">1. 📏 ผนังเส้นตรง</button>
-                <button class="t-btn" onclick="setMode('dash', this)">2. ┄ เส้นปะ (คาน)</button>
-                <button class="t-btn" onclick="setMode('rect', this)">3. ⬜ ห้องสี่เหลี่ยม</button>
-                <button class="t-btn" onclick="setMode('circle', this)">4. ⭕ เสา/วงกลม</button>
-                <button class="t-btn" onclick="setMode('free', this)">5. ✏️ วาดอิสระ</button>
-                <button class="t-btn" onclick="setMode('dim', this)">6. ↔️ เส้นบอกระยะ</button>
-            </div>
-            <div class="g-title">2. สัญลักษณ์สถาปัตย์ (คลิกวาง)</div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="setMode('doorL', this)">7. 🚪 ประตูเปิดซ้าย</button>
-                <button class="t-btn" onclick="setMode('doorR', this)">8. 🚪 ประตูเปิดขวา</button>
-                <button class="t-btn" onclick="setMode('win', this)">9. 🪟 หน้าต่าง</button>
-                <button class="t-btn" onclick="setMode('col', this)">10. ⬛ เสาปูนสี่เหลี่ยม</button>
-                <button class="t-btn" onclick="setMode('stair', this)">11. 📶 บันได</button>
-                <button class="t-btn" onclick="setMode('north', this)">12. 🧭 ทิศเหนือ (N)</button>
-            </div>
-            <div class="g-title">3. เฟอร์นิเจอร์สำเร็จรูป (คลิกวาง)</div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="setMode('bed', this)">13. 🛏️ เตียงนอนคู่</button>
-                <button class="t-btn" onclick="setMode('sofa', this)">14. 🛋️ ชุดโซฟา</button>
-                <button class="t-btn" onclick="setMode('table', this)">15. 🍽️ โต๊ะอาหาร</button>
-                <button class="t-btn" onclick="setMode('kitchen', this)">16. 🍳 เคาน์เตอร์ครัว</button>
-                <button class="t-btn" onclick="setMode('bath', this)">17. 🚽 สุขภัณฑ์</button>
-                <button class="t-btn" onclick="setMode('car', this)">18. 🚗 รถยนต์</button>
-            </div>
-            <div class="g-title">4. สเกล กริด และความหนาเส้น</div>
-            <div class="b-grid">
-                <button class="t-btn active" id="snapBtn" onclick="snapGrid=!snapGrid; this.classList.toggle('active')">19. 🧲 ดูดลงกริด</button>
-                <button class="t-btn active" id="gridBtn" onclick="showGrid=!showGrid; this.classList.toggle('active'); clearAll()">20. # เส้นกริด</button>
-                <button class="t-btn" onclick="cycleTheme()">21. 🎨 สีกระดาษ</button>
-                <button class="t-btn" onclick="cycleWidth(this)">22. 🖊️ เส้น: กลาง</button>
-            </div>
-            <div class="g-title">5. เลเยอร์สี</div>
-            <div class="b-grid">
-                <button class="t-btn" onclick="color='#ffffff'">23. ⚪ โครงสร้าง</button>
-                <button class="t-btn" onclick="color='#ffd166'">24. 🟡 ไฟฟ้า</button>
-                <button class="t-btn" onclick="color='#4cc9f0'">25. 🔵 ประปา</button>
-                <button class="t-btn" onclick="color='#f4a261'">26. 🟠 เฟอร์ฯ</button>
-            </div>
-        </div>
-        <div class="workspace">
-            <div class="top-bar">
-                <button class="t-btn" onclick="setMode('text', this)">27. 🔤 พิมพ์ชื่อ/ขนาด</button>
-                <button class="t-btn" onclick="setMode('erase', this)">28. 🧹 ยางลบ</button>
-                <button class="t-btn" onclick="addTitleBlock()">📋 ใส่ Title Block</button>
-                <button class="t-btn" onclick="undo()">29. ↩ ย้อนกลับ</button>
-                <button class="t-btn" onclick="clearAll()">🗑️ ล้างกระดาน</button>
-                <button class="btn-gold" onclick="savePNG()">30. 💾 ดาวน์โหลด (.PNG)</button>
-            </div>
-            <canvas id="cv" width="800" height="480" style="border:3px solid #d4a656;"></canvas>
-        </div>
-    </div>
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+        const ws = document.querySelector('.workspace');
         const themes = [{ bg: '#16324f', grid: 'rgba(255,255,255,0.1)', def: '#ffffff' }, { bg: '#ffffff', grid: 'rgba(0,0,0,0.08)', def: '#111111' }, { bg: '#fbf7ed', grid: 'rgba(181,131,51,0.15)', def: '#4a371c' }];
         let tIdx = 0, mode = 'line', color = '#ffffff', lw = 2.5, snapGrid = true, showGrid = true, draw = false, x0 = 0, y0 = 0, snap = null, hist = [];
 
@@ -87,6 +19,29 @@
             hist = []; saveHist();
         }
         clearAll();
+
+        // ระบบลากรูปภาพมาวางเป็นพื้นหลังเพื่อดราฟต์ตามแบบ (Drag & Drop + Ctrl+V)
+        function loadBgSketch(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const r = new FileReader();
+            r.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    clearAll();
+                    ctx.save(); ctx.globalAlpha = 0.45; // ปรับภาพจาง 45% เพื่อให้เห็นเส้นที่วาดทับชัดเจน
+                    const s = Math.min(cv.width / img.width, cv.height / img.height);
+                    const w = img.width * s, h = img.height * s;
+                    ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+                    ctx.restore(); saveHist();
+                };
+                img.src = e.target.result;
+            };
+            r.readAsDataURL(file);
+        }
+        ws.ondragover = e => { e.preventDefault(); ws.style.outline = '3px dashed #b58333'; };
+        ws.ondragleave = () => { ws.style.outline = 'none'; };
+        ws.ondrop = e => { e.preventDefault(); ws.style.outline = 'none'; if (e.dataTransfer.files[0]) loadBgSketch(e.dataTransfer.files[0]); };
+        window.onpaste = e => { const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/')); if (item) loadBgSketch(item.getAsFile()); };
 
         const cycleTheme = () => { tIdx = (tIdx + 1) % themes.length; color = themes[tIdx].def; clearAll(); };
         const cycleWidth = btn => { lw = lw === 2.5 ? 5 : (lw === 5 ? 1.5 : 2.5); btn.innerText = `22. 🖊️ เส้น: ${lw === 5 ? 'หนา' : (lw === 1.5 ? 'บาง' : 'กลาง')}`; };
