@@ -14,7 +14,18 @@
         nav a { margin-left: 18px; text-decoration: none; color: #6e5a3c; font-size: 0.92rem; font-weight: 600; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
         nav a:hover { color: #b8893b; }
 
-        .main-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; background: radial-gradient(circle at top, #fffcf5, #fbf7ed); }
+        /* พื้นที่หลัก + พื้นหลังแบ่งเฉียง 2 โซน */
+        .main-wrap { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; overflow: hidden; }
+        .bg-split { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+        .bg-left-top {
+            position: absolute; inset: 0; background-color: #fffcf5;
+            background-image: linear-gradient(rgba(181, 131, 51, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(181, 131, 51, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px; clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+        .bg-right-bottom { position: absolute; inset: 0; background: linear-gradient(135deg, #f7eedc 0%, #efe1c4 100%); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+        .bg-diagonal-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+        .hero, .tools-area { position: relative; z-index: 2; }
         .hero { text-align: center; max-width: 720px; }
         .badge { display: inline-flex; align-items: center; gap: 6px; background: #ebd9b4; color: #7a5821; padding: 5px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 15px; }
         .hero h1 { font-size: 2.4rem; color: #4a371c; margin-bottom: 15px; font-weight: 700; }
@@ -25,26 +36,15 @@
 
         .tools-area { width: 100%; max-width: 1320px; margin-top: 0; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.7s ease, opacity 0.5s ease, margin-top 0.6s ease; }
         .tools-area.show { max-height: 1200px; opacity: 1; margin-top: 45px; overflow: visible; }
-
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 
-        .card {
-            position: relative; border-radius: 16px; padding: 3px; overflow: hidden;
-            box-shadow: 0 6px 20px rgba(138, 108, 62, 0.08); display: flex;
-            opacity: 0; transform: translateX(140px);
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, box-shadow 0.35s ease;
-        }
-
+        .card { position: relative; border-radius: 16px; padding: 3px; overflow: hidden; box-shadow: 0 6px 20px rgba(138, 108, 62, 0.08); display: flex; opacity: 0; transform: translateX(140px); transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, box-shadow 0.35s ease; }
         .tools-area.show .card:nth-child(1) { opacity: 1; transform: translateX(0); transition-delay: 0.05s; }
         .tools-area.show .card:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.18s; }
         .tools-area.show .card:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 0.31s; }
         .tools-area.show .card:nth-child(4) { opacity: 1; transform: translateX(0); transition-delay: 0.44s; }
 
-        .card::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: conic-gradient(transparent 0deg, transparent 220deg, #d4a656 270deg, #ffffff 320deg, #ffffff 350deg, transparent 360deg);
-            animation: spinBorder 3.5s linear infinite; z-index: 0;
-        }
+        .card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(transparent 0deg, transparent 220deg, #d4a656 270deg, #ffffff 320deg, #ffffff 350deg, transparent 360deg); animation: spinBorder 3.5s linear infinite; z-index: 0; }
         .card:nth-child(2)::before { animation-delay: -0.9s; }
         .card:nth-child(3)::before { animation-delay: -1.8s; }
         .card:nth-child(4)::before { animation-delay: -2.7s; }
@@ -53,7 +53,6 @@
         .card:hover::before { animation-duration: 1.4s; }
         .card:hover .icon-box { transform: scale(1.15) rotate(8deg); background: linear-gradient(135deg, #d4a656, #b58333); color: #fff; box-shadow: 0 6px 15px rgba(181, 131, 51, 0.3); }
         .card:hover .btn-outline { background: #c99846; color: #fff; letter-spacing: 0.5px; }
-
         @keyframes spinBorder { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         .card-inner { position: relative; z-index: 1; background: #fffcf5; border-radius: 14px; padding: 30px 18px; text-align: center; width: 100%; display: flex; flex-direction: column; justify-content: space-between; }
@@ -62,7 +61,7 @@
         .card p { color: #736044; font-size: 0.86rem; margin-bottom: 22px; }
         .btn-outline { display: inline-block; padding: 9px 18px; border: 1.5px solid #c99846; color: #8f6420; border-radius: 6px; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.25s ease; }
 
-        footer { background: #f0e4cc; color: #7a6648; text-align: center; padding: 22px; font-size: 0.88rem; border-top: 1px solid #e0cfa8; }
+        footer { position: relative; z-index: 2; background: #f0e4cc; color: #7a6648; text-align: center; padding: 22px; font-size: 0.88rem; border-top: 1px solid #e0cfa8; }
         @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.85rem; } nav { display: none; } }
     </style>
@@ -80,6 +79,39 @@
     </header>
 
     <main class="main-wrap">
+        <!-- พื้นหลังแบ่งเฉียง 2 โซน -->
+        <div class="bg-split">
+            <div class="bg-left-top"></div>
+            <div class="bg-right-bottom"></div>
+            <svg class="bg-diagonal-line" viewBox="0 0 1440 800" preserveAspectRatio="none">
+                <line x1="0" y1="800" x2="1440" y2="0" stroke="#d4a656" stroke-width="2" stroke-opacity="0.45" />
+                
+                <!-- ฝั่งซ้ายบน: ภาพลายเส้นเครื่องมือเขียนแบบ -->
+                <g stroke="#b58333" stroke-width="2" fill="none" opacity="0.15" transform="translate(110, 90) rotate(-12)">
+                    <polygon points="0,220 220,220 0,0" />
+                    <polygon points="35,185 135,185 35,85" />
+                    <line x1="0" y1="40" x2="15" y2="40" /><line x1="0" y1="80" x2="22" y2="80" />
+                    <line x1="0" y1="120" x2="15" y2="120" /><line x1="0" y1="160" x2="22" y2="160" />
+                    <circle cx="260" cy="70" r="55" stroke-dasharray="8 6" />
+                    <path d="M260,15 L215,165 M260,15 L305,165" />
+                </g>
+
+                <!-- ฝั่งขวาล่าง: ภาพลายเส้นบ้าน 3D -->
+                <g stroke="#9c6d24" stroke-width="2.2" fill="none" opacity="0.18" transform="translate(960, 410) scale(1.25)">
+                    <polygon points="140,40 260,100 140,160 20,100" fill="#d4a656" fill-opacity="0.12" />
+                    <polyline points="20,100 20,210 140,270 260,210 260,100" />
+                    <line x1="140" y1="160" x2="140" y2="270" />
+                    <polyline points="10,105 140,10 270,105" />
+                    <line x1="140" y1="10" x2="140" y2="160" stroke-dasharray="5 5" />
+                    <polygon points="60,230 60,175 95,192 95,247" />
+                    <polygon points="175,185 225,160 225,195 175,220" />
+                    <line x1="0" y1="220" x2="140" y2="290" stroke-dasharray="6 4" />
+                    <line x1="140" y1="290" x2="280" y2="220" stroke-dasharray="6 4" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- เนื้อหาตรงกลางทั้งหมด -->
         <section class="hero">
             <span class="badge"><span data-icon="sparkle"></span> Workspace สำหรับนักออกแบบ & สถาปนิก</span>
             <h1>ออกแบบ เขียนแบบ และจำลอง 3D<br>ครบจบในพื้นที่เดียว</h1>
@@ -146,6 +178,6 @@
         }
     </script>
     <script src="icons.js"></script>
-    <script src="sidebar.js?v=2"></script>
+    <script src="sidebar.js?v=3"></script>
 </body>
 </html>
