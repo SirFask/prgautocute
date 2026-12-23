@@ -1,41 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเขียนแบบ Blueprint | GOLD STUDIO</title>
+    <link rel="stylesheet" href="gold.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">GOLD<span>STUDIO</span> (CAD Pro)</a>
+        <a href="index.html" class="back-btn">← กลับหน้าหลัก</a>
+    </header>
+    <div class="layout">
+        <div class="sidebar">
+            <div class="g-title">1. เส้นและโครงสร้างหลัก</div>
+            <div class="b-grid">
+                <button class="t-btn active" onclick="setMode('line', this)">1. 📏 ผนังเส้นตรง</button>
+                <button class="t-btn" onclick="setMode('dash', this)">2. ┄ เส้นปะ (คาน)</button>
+                <button class="t-btn" onclick="setMode('rect', this)">3. ⬜ ห้องสี่เหลี่ยม</button>
+                <button class="t-btn" onclick="setMode('circle', this)">4. ⭕ เสา/วงกลม</button>
+                <button class="t-btn" onclick="setMode('free', this)">5. ✏️ วาดอิสระ</button>
+                <button class="t-btn" onclick="setMode('dim', this)">6. ↔️ เส้นบอกระยะ</button>
+            </div>
+            <div class="g-title">2. สัญลักษณ์สถาปัตย์ (คลิกวาง)</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="setMode('doorL', this)">7. 🚪 ประตูเปิดซ้าย</button>
+                <button class="t-btn" onclick="setMode('doorR', this)">8. 🚪 ประตูเปิดขวา</button>
+                <button class="t-btn" onclick="setMode('win', this)">9. 🪟 หน้าต่าง</button>
+                <button class="t-btn" onclick="setMode('col', this)">10. ⬛ เสาปูนสี่เหลี่ยม</button>
+                <button class="t-btn" onclick="setMode('stair', this)">11. 📶 บันได</button>
+                <button class="t-btn" onclick="setMode('north', this)">12. 🧭 ทิศเหนือ (N)</button>
+            </div>
+            <div class="g-title">3. เฟอร์นิเจอร์สำเร็จรูป (คลิกวาง)</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="setMode('bed', this)">13. 🛏️ เตียงนอนคู่</button>
+                <button class="t-btn" onclick="setMode('sofa', this)">14. 🛋️ ชุดโซฟา</button>
+                <button class="t-btn" onclick="setMode('table', this)">15. 🍽️ โต๊ะอาหาร</button>
+                <button class="t-btn" onclick="setMode('kitchen', this)">16. 🍳 เคาน์เตอร์ครัว</button>
+                <button class="t-btn" onclick="setMode('bath', this)">17. 🚽 สุขภัณฑ์</button>
+                <button class="t-btn" onclick="setMode('car', this)">18. 🚗 รถยนต์</button>
+            </div>
+            <div class="g-title">4. สเกล กริด และความหนาเส้น</div>
+            <div class="b-grid">
+                <button class="t-btn active" id="snapBtn" onclick="snapGrid=!snapGrid; this.classList.toggle('active')">19. 🧲 ดูดลงกริด</button>
+                <button class="t-btn active" id="gridBtn" onclick="showGrid=!showGrid; this.classList.toggle('active'); renderAll()">20. # เส้นกริด</button>
+                <button class="t-btn" onclick="cycleTheme()">21. 🎨 สีกระดาษ</button>
+                <button class="t-btn" onclick="cycleWidth(this)">22. 🖊️ เส้น: กลาง</button>
+            </div>
+            <div class="g-title">5. เลเยอร์สี & ภาพร่างพื้นหลัง</div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="color='#ffffff'">23. ⚪ โครงสร้าง</button>
+                <button class="t-btn" onclick="color='#ffd166'">24. 🟡 ไฟฟ้า</button>
+                <button class="t-btn" onclick="color='#4cc9f0'">25. 🔵 ประปา</button>
+                <button class="t-btn" onclick="color='#f4a261'">26. 🟠 เฟอร์ฯ</button>
+            </div>
+            <div class="slider-box" style="margin-top:8px;">
+                🖼️ ความชัดภาพพื้นหลัง: <span id="bgOpVal">45</span>%
+                <input type="range" id="bgOp" min="0" max="100" value="45" oninput="bgOpVal.innerText=this.value; renderAll()">
+            </div>
+            <div class="b-grid">
+                <button class="t-btn" onclick="bgIn.click()">📁 เลือกภาพร่าง</button>
+                <button class="t-btn" onclick="bgImg=null; renderAll()">❌ ลบภาพพื้นหลัง</button>
+                <input type="file" id="bgIn" accept="image/*" style="display:none" onchange="loadBgSketch(this.files[0])">
+            </div>
+        </div>
+        <div class="workspace">
+            <div class="top-bar">
+                <button class="t-btn" onclick="setMode('text', this)">27. 🔤 พิมพ์ชื่อ/ขนาด</button>
+                <button class="t-btn" onclick="setMode('erase', this)">28. 🧹 ยางลบ</button>
+                <button class="t-btn" onclick="addTitleBlock()">📋 ใส่ Title Block</button>
+                <button class="t-btn" onclick="undo()">29. ↩ ย้อนกลับ</button>
+                <button class="t-btn" onclick="clearAll()">🗑️ ล้างเส้นทั้งหมด</button>
+                <button class="btn-gold" onclick="savePNG()">30. 💾 ดาวน์โหลด (.PNG)</button>
+            </div>
+            <canvas id="cv" width="800" height="480" style="border:3px solid #d4a656;"></canvas>
+        </div>
+    </div>
     <script>
         const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-        const ws = document.querySelector('.workspace');
+        const drawLayer = document.createElement('canvas'); drawLayer.width = cv.width; drawLayer.height = cv.height;
+        const dCtx = drawLayer.getContext('2d'), ws = document.querySelector('.workspace');
         const themes = [{ bg: '#16324f', grid: 'rgba(255,255,255,0.1)', def: '#ffffff' }, { bg: '#ffffff', grid: 'rgba(0,0,0,0.08)', def: '#111111' }, { bg: '#fbf7ed', grid: 'rgba(181,131,51,0.15)', def: '#4a371c' }];
-        let tIdx = 0, mode = 'line', color = '#ffffff', lw = 2.5, snapGrid = true, showGrid = true, draw = false, x0 = 0, y0 = 0, snap = null, hist = [];
+        let tIdx = 0, mode = 'line', color = '#ffffff', lw = 2.5, snapGrid = true, showGrid = true, draw = false, x0 = 0, y0 = 0, snap = null, hist = [], bgImg = null;
 
         const getPos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
         const snapVal = v => snapGrid ? Math.round(v / 20) * 20 : v;
-        const saveHist = () => { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 15) hist.shift(); };
-        const undo = () => { if (hist.length > 1) { hist.pop(); ctx.putImageData(hist[hist.length - 1], 0, 0); } };
+        const saveHist = () => { hist.push(dCtx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 15) hist.shift(); };
+        const undo = () => { if (hist.length > 1) { hist.pop(); dCtx.putImageData(hist[hist.length - 1], 0, 0); renderAll(); } };
 
-        function clearAll() {
+        function renderAll() {
             const t = themes[tIdx]; ctx.fillStyle = t.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+            if (bgImg) {
+                ctx.save(); ctx.globalAlpha = (+bgOp.value || 0) / 100;
+                const s = Math.min(cv.width / bgImg.width, cv.height / bgImg.height);
+                const w = bgImg.width * s, h = bgImg.height * s;
+                ctx.drawImage(bgImg, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+                ctx.restore();
+            }
             if (showGrid) {
                 ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
                 for (let x = 0; x <= cv.width; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
                 for (let y = 0; y <= cv.height; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
             }
-            hist = []; saveHist();
+            ctx.drawImage(drawLayer, 0, 0);
         }
+
+        function clearAll() { dCtx.clearRect(0, 0, cv.width, cv.height); hist = []; saveHist(); renderAll(); }
         clearAll();
 
-        // ระบบลากรูปภาพมาวางเป็นพื้นหลังเพื่อดราฟต์ตามแบบ (Drag & Drop + Ctrl+V)
         function loadBgSketch(file) {
             if (!file || !file.type.startsWith('image/')) return;
             const r = new FileReader();
-            r.onload = e => {
-                const img = new Image();
-                img.onload = () => {
-                    clearAll();
-                    ctx.save(); ctx.globalAlpha = 0.45; // ปรับภาพจาง 45% เพื่อให้เห็นเส้นที่วาดทับชัดเจน
-                    const s = Math.min(cv.width / img.width, cv.height / img.height);
-                    const w = img.width * s, h = img.height * s;
-                    ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
-                    ctx.restore(); saveHist();
-                };
-                img.src = e.target.result;
-            };
+            r.onload = e => { const img = new Image(); img.onload = () => { bgImg = img; renderAll(); }; img.src = e.target.result; };
             r.readAsDataURL(file);
         }
         ws.ondragover = e => { e.preventDefault(); ws.style.outline = '3px dashed #b58333'; };
@@ -43,25 +119,25 @@
         ws.ondrop = e => { e.preventDefault(); ws.style.outline = 'none'; if (e.dataTransfer.files[0]) loadBgSketch(e.dataTransfer.files[0]); };
         window.onpaste = e => { const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/')); if (item) loadBgSketch(item.getAsFile()); };
 
-        const cycleTheme = () => { tIdx = (tIdx + 1) % themes.length; color = themes[tIdx].def; clearAll(); };
+        const cycleTheme = () => { tIdx = (tIdx + 1) % themes.length; color = themes[tIdx].def; renderAll(); };
         const cycleWidth = btn => { lw = lw === 2.5 ? 5 : (lw === 5 ? 1.5 : 2.5); btn.innerText = `22. 🖊️ เส้น: ${lw === 5 ? 'หนา' : (lw === 1.5 ? 'บาง' : 'กลาง')}`; };
         const setMode = (m, btn) => { mode = m; document.querySelectorAll('.t-btn').forEach(b => { if (!['snapBtn','gridBtn'].includes(b.id)) b.classList.remove('active'); }); btn.classList.add('active'); };
 
         function stampSymbol(m, x, y) {
-            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2; ctx.beginPath();
-            if (m === 'doorL') { ctx.moveTo(x, y); ctx.lineTo(x, y - 40); ctx.arc(x, y, 40, -Math.PI/2, 0); }
-            else if (m === 'doorR') { ctx.moveTo(x, y); ctx.lineTo(x, y - 40); ctx.arc(x, y, 40, Math.PI, -Math.PI/2); }
-            else if (m === 'win') { ctx.rect(x - 30, y - 4, 60, 8); ctx.moveTo(x - 30, y); ctx.lineTo(x + 30, y); }
-            else if (m === 'col') { ctx.fillRect(x - 10, y - 10, 20, 20); }
-            else if (m === 'stair') { for (let i = 0; i < 6; i++) ctx.rect(x, y + i * 12, 50, 12); ctx.moveTo(x + 25, y + 72); ctx.lineTo(x + 25, y); }
-            else if (m === 'north') { ctx.arc(x, y, 18, 0, Math.PI*2); ctx.moveTo(x, y+18); ctx.lineTo(x, y-22); ctx.font = 'bold 14px sans-serif'; ctx.fillText('N', x - 5, y - 26); }
-            else if (m === 'bed') { ctx.rect(x, y, 60, 80); ctx.rect(x + 6, y + 6, 20, 14); ctx.rect(x + 34, y + 6, 20, 14); ctx.moveTo(x, y + 26); ctx.lineTo(x + 60, y + 26); }
-            else if (m === 'sofa') { ctx.rect(x, y, 80, 32); ctx.rect(x, y, 12, 32); ctx.rect(x + 68, y, 12, 32); ctx.rect(x + 12, y, 56, 10); }
-            else if (m === 'table') { ctx.rect(x, y, 60, 40); ctx.rect(x+10, y-8, 14, 6); ctx.rect(x+36, y-8, 14, 6); ctx.rect(x+10, y+42, 14, 6); ctx.rect(x+36, y+42, 14, 6); }
-            else if (m === 'kitchen') { ctx.rect(x, y, 90, 28); ctx.rect(x + 10, y + 5, 25, 18); ctx.arc(x + 65, y + 14, 7, 0, Math.PI*2); }
-            else if (m === 'bath') { ctx.rect(x, y, 22, 12); ctx.ellipse(x + 11, y + 24, 9, 12, 0, 0, Math.PI*2); }
-            else if (m === 'car') { ctx.rect(x, y, 70, 130); ctx.rect(x + 8, y + 25, 54, 75); ctx.moveTo(x, y + 20); ctx.lineTo(x + 70, y + 20); ctx.moveTo(x, y + 110); ctx.lineTo(x + 70, y + 110); }
-            ctx.stroke(); saveHist();
+            dCtx.strokeStyle = color; dCtx.fillStyle = color; dCtx.lineWidth = 2; dCtx.beginPath();
+            if (m === 'doorL') { dCtx.moveTo(x, y); dCtx.lineTo(x, y - 40); dCtx.arc(x, y, 40, -Math.PI/2, 0); }
+            else if (m === 'doorR') { dCtx.moveTo(x, y); dCtx.lineTo(x, y - 40); dCtx.arc(x, y, 40, Math.PI, -Math.PI/2); }
+            else if (m === 'win') { dCtx.rect(x - 30, y - 4, 60, 8); dCtx.moveTo(x - 30, y); dCtx.lineTo(x + 30, y); }
+            else if (m === 'col') { dCtx.fillRect(x - 10, y - 10, 20, 20); }
+            else if (m === 'stair') { for (let i = 0; i < 6; i++) dCtx.rect(x, y + i * 12, 50, 12); dCtx.moveTo(x + 25, y + 72); dCtx.lineTo(x + 25, y); }
+            else if (m === 'north') { dCtx.arc(x, y, 18, 0, Math.PI*2); dCtx.moveTo(x, y+18); dCtx.lineTo(x, y-22); dCtx.font = 'bold 14px sans-serif'; dCtx.fillText('N', x - 5, y - 26); }
+            else if (m === 'bed') { dCtx.rect(x, y, 60, 80); dCtx.rect(x + 6, y + 6, 20, 14); dCtx.rect(x + 34, y + 6, 20, 14); dCtx.moveTo(x, y + 26); dCtx.lineTo(x + 60, y + 26); }
+            else if (m === 'sofa') { dCtx.rect(x, y, 80, 32); dCtx.rect(x, y, 12, 32); dCtx.rect(x + 68, y, 12, 32); dCtx.rect(x + 12, y, 56, 10); }
+            else if (m === 'table') { dCtx.rect(x, y, 60, 40); dCtx.rect(x+10, y-8, 14, 6); dCtx.rect(x+36, y-8, 14, 6); dCtx.rect(x+10, y+42, 14, 6); dCtx.rect(x+36, y+42, 14, 6); }
+            else if (m === 'kitchen') { dCtx.rect(x, y, 90, 28); dCtx.rect(x + 10, y + 5, 25, 18); dCtx.arc(x + 65, y + 14, 7, 0, Math.PI*2); }
+            else if (m === 'bath') { dCtx.rect(x, y, 22, 12); dCtx.ellipse(x + 11, y + 24, 9, 12, 0, 0, Math.PI*2); }
+            else if (m === 'car') { dCtx.rect(x, y, 70, 130); dCtx.rect(x + 8, y + 25, 54, 75); dCtx.moveTo(x, y + 20); dCtx.lineTo(x + 70, y + 20); dCtx.moveTo(x, y + 110); dCtx.lineTo(x + 70, y + 110); }
+            dCtx.stroke(); saveHist(); renderAll();
         }
 
         cv.onmousedown = e => {
@@ -69,37 +145,38 @@
             if (['doorL','doorR','win','col','stair','north','bed','sofa','table','kitchen','bath','car'].includes(mode)) return stampSymbol(mode, x0, y0);
             if (mode === 'text') {
                 const t = prompt('พิมพ์ข้อความหรือขนาด (เช่น ห้องนอน 4.00x5.00 ม.):');
-                if (t) { ctx.fillStyle = color; ctx.font = 'bold 14px sans-serif'; ctx.fillText(t, x0, y0); saveHist(); }
+                if (t) { dCtx.fillStyle = color; dCtx.font = 'bold 14px sans-serif'; dCtx.fillText(t, x0, y0); saveHist(); renderAll(); }
                 return;
             }
-            draw = true; snap = ctx.getImageData(0, 0, cv.width, cv.height); ctx.beginPath(); ctx.moveTo(x0, y0);
+            draw = true; snap = dCtx.getImageData(0, 0, cv.width, cv.height); dCtx.beginPath(); dCtx.moveTo(x0, y0);
         };
 
         cv.onmousemove = e => {
             if (!draw) return;
             const p = getPos(e), x = snapVal(p.x), y = snapVal(p.y);
-            ctx.strokeStyle = mode === 'erase' ? themes[tIdx].bg : color; ctx.lineWidth = mode === 'erase' ? 20 : lw; ctx.setLineDash(mode === 'dash' ? [8, 6] : []);
-            if (mode === 'free' || mode === 'erase') { ctx.lineTo(x, y); ctx.stroke(); }
+            dCtx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
+            dCtx.strokeStyle = color; dCtx.lineWidth = mode === 'erase' ? 22 : lw; dCtx.setLineDash(mode === 'dash' ? [8, 6] : []);
+            if (mode === 'free' || mode === 'erase') { dCtx.lineTo(x, y); dCtx.stroke(); }
             else {
-                ctx.putImageData(snap, 0, 0); ctx.beginPath();
-                if (mode === 'line' || mode === 'dash') { ctx.moveTo(x0, y0); ctx.lineTo(x, y); }
-                else if (mode === 'rect') ctx.rect(x0, y0, x - x0, y - y0);
-                else if (mode === 'circle') ctx.arc(x0, y0, Math.hypot(x - x0, y - y0), 0, Math.PI * 2);
+                dCtx.putImageData(snap, 0, 0); dCtx.beginPath();
+                if (mode === 'line' || mode === 'dash') { dCtx.moveTo(x0, y0); dCtx.lineTo(x, y); }
+                else if (mode === 'rect') dCtx.rect(x0, y0, x - x0, y - y0);
+                else if (mode === 'circle') dCtx.arc(x0, y0, Math.hypot(x - x0, y - y0), 0, Math.PI * 2);
                 else if (mode === 'dim') {
-                    ctx.moveTo(x0, y0); ctx.lineTo(x, y);
-                    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 13px sans-serif'; ctx.fillText((Math.hypot(x - x0, y - y0) / 40).toFixed(2) + ' ม.', (x0+x)/2, (y0+y)/2 - 6);
+                    dCtx.moveTo(x0, y0); dCtx.lineTo(x, y);
+                    dCtx.fillStyle = '#ffd166'; dCtx.font = 'bold 13px sans-serif'; dCtx.fillText((Math.hypot(x - x0, y - y0) / 40).toFixed(2) + ' ม.', (x0+x)/2, (y0+y)/2 - 6);
                 }
-                ctx.stroke();
+                dCtx.stroke();
             }
-            ctx.setLineDash([]);
+            dCtx.setLineDash([]); dCtx.globalCompositeOperation = 'source-over'; renderAll();
         };
         cv.onmouseup = () => { if (draw) { draw = false; saveHist(); } };
 
         function addTitleBlock() {
             const name = prompt('ชื่อแบบแปลน:', 'แบบแปลนบ้านพักอาศัย ชั้น 1 | SCALE 1:100'); if (!name) return;
-            ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
-            ctx.fillStyle = themes[tIdx].bg; ctx.fillRect(cv.width - 340, cv.height - 50, 330, 40); ctx.strokeRect(cv.width - 340, cv.height - 50, 330, 40);
-            ctx.fillStyle = color; ctx.font = 'bold 13px sans-serif'; ctx.fillText(name, cv.width - 330, cv.height - 25); saveHist();
+            dCtx.strokeStyle = color; dCtx.lineWidth = 3; dCtx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+            dCtx.fillStyle = themes[tIdx].bg; dCtx.fillRect(cv.width - 340, cv.height - 50, 330, 40); dCtx.strokeRect(cv.width - 340, cv.height - 50, 330, 40);
+            dCtx.fillStyle = color; dCtx.font = 'bold 13px sans-serif'; dCtx.fillText(name, cv.width - 330, cv.height - 25); saveHist(); renderAll();
         }
         const savePNG = () => { const a = document.createElement('a'); a.download = 'gold-blueprint-pro.png'; a.href = cv.toDataURL('image/png'); a.click(); };
     </script>
